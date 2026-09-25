@@ -14,6 +14,7 @@ public class Company {
 
     private CompanyOwner owner;
     private List<Employee> employees;
+    private List<Service> services;
 
     public Company(int id, String name, String city,
                    String address, String description,
@@ -26,12 +27,20 @@ public class Company {
         this.description = description;
         this.active = active;
         this.employees = new ArrayList<>();
+        this.services = new ArrayList<>();
     }
 
     public void addEmployee(Employee employee) {
         if (employee != null && !employees.contains(employee)) {
             employees.add(employee);
             employee.setCompany(this);
+        }
+    }
+
+    public void addService(Service service) {
+        if (service != null && !services.contains(service)) {
+            services.add(service);
+            service.setCompany(this);
         }
     }
 
@@ -66,6 +75,11 @@ public class Company {
     public List<Employee> getEmployees() {
         return employees;
     }
+
+    public List<Service> getServices() {
+        return services;
+    }
+
 
     public void setName(String name) {
         this.name = name;
