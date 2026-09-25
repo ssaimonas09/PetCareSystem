@@ -14,6 +14,7 @@ public class Service {
 
     private Company company;
     private List<Employee> employees;
+    private List<Reservation> reservations;
 
     public Service(int id, String name, String description,
                    double price, int durationMinutes,
@@ -26,6 +27,7 @@ public class Service {
         this.durationMinutes = durationMinutes;
         this.active = active;
         this.employees = new ArrayList<>();
+        this.reservations = new ArrayList<>();
     }
 
     public void assignEmployee(Employee employee) {
@@ -88,5 +90,8 @@ public class Service {
 
     public void setCompany(Company company) {
         this.company = company;
+    }
+    public List<Reservation> getReservations() {
+        return reservations;
     }
 }

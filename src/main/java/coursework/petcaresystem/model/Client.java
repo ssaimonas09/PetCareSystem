@@ -8,6 +8,7 @@ import java.util.List;
 public class Client extends User {
 
     private List<Pet> pets;
+    private List<Reservation> reservations;
 
     public Client(int id, String username, String passwordHash,
                   String firstName, String lastName,
@@ -29,4 +30,9 @@ public class Client extends User {
     public List<Pet> getPets() {
         return pets;
     }
+
+    public List<Reservation> getReservations() {
+        return reservations;
+    }
+
 }

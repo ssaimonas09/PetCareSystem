@@ -2,6 +2,8 @@ package coursework.petcaresystem.model;
 
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Pet {
 
@@ -12,6 +14,7 @@ public class Pet {
     private PetSize size;
     private String description;
     private Client owner;
+    private List<Reservation> reservations;
 
     public Pet(int id, String name, PetSpecies species,
                String breed, PetSize size, String description) {
@@ -21,6 +24,7 @@ public class Pet {
         this.breed = breed;
         this.size = size;
         this.description = description;
+        this.reservations = new ArrayList<>();
     }
 
     public int getId() {
@@ -73,5 +77,8 @@ public class Pet {
 
     public void setOwner(Client owner) {
         this.owner = owner;
+    }
+    public List<Reservation> getReservations() {
+        return reservations;
     }
 }
