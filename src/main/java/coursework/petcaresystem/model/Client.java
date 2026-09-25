@@ -18,6 +18,7 @@ public class Client extends User {
                 email, phone, UserRole.CLIENT, blocked);
 
         this.pets = new ArrayList<>();
+        this.reservations = new ArrayList<>();
     }
 
     public void registerPet(Pet pet) {
