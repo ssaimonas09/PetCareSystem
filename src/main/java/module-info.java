@@ -10,4 +10,5 @@ module coursework.petcaresystem {
 
     opens coursework.petcaresystem to javafx.fxml;
     exports coursework.petcaresystem;
+    opens coursework.petcaresystem.controllers to javafx.fxml;
 }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="500.0" prefWidth="450.0" spacing="10.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.PetFormController">
+
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
+
+   <children>
+
+      <Label text="Name" />
+      <TextField fx:id="nameField" />
+
+      <Label text="Species" />
+      <ComboBox fx:id="speciesComboBox" prefWidth="200.0" />
+
+      <Label text="Breed" />
+      <TextField fx:id="breedField" />
+
+      <Label text="Size" />
+      <ComboBox fx:id="sizeComboBox" prefWidth="200.0" />
+
+      <Label text="Description" />
+      <TextArea fx:id="descriptionArea" prefHeight="150.0" />
+
+      <HBox spacing="10.0">
+         <children>
+            <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleSave" text="Save" />
+            <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#handleCancel" text="Cancel" />
+         </children>
+      </HBox>
+
+   </children>
+</VBox>
