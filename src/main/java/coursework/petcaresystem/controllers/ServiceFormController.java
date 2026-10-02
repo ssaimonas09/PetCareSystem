@@ -1,12 +1,19 @@
 package coursework.petcaresystem.controllers;
 
 import coursework.petcaresystem.model.Service;
+import coursework.petcaresystem.model.Company;
+import coursework.petcaresystem.model.Employee;
+import coursework.petcaresystem.model.User;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListView;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
@@ -29,6 +36,12 @@ public class ServiceFormController implements Initializable {
     private TextField serviceDurationField;
 
     @FXML
+    private ComboBox<Company> serviceCompanyComboBox;
+
+    @FXML
+    private ListView<Employee> serviceEmployeeListView;
+
+    @FXML
     private CheckBox serviceActiveCheckBox;
 
     @FXML
@@ -48,6 +61,28 @@ public class ServiceFormController implements Initializable {
         return service;
     }
 
+    public void setAvailableCompanies(ObservableList<Company> companies) {
+        serviceCompanyComboBox.getItems().setAll(companies);
+    }
+
+    public Company getSelectedCompany() {
+        return serviceCompanyComboBox.getValue();
+    }
+
+    public void setAvailableEmployees(ObservableList<User> users) {
+        serviceEmployeeListView.getItems().clear();
+
+        for (User user : users) {
+            if (user instanceof Employee employee) {
+                serviceEmployeeListView.getItems().add(employee);
+            }
+        }
+    }
+
+    public ObservableList<Employee> getSelectedEmployees() {
+        return serviceEmployeeListView.getSelectionModel().getSelectedItems();
+    }
+
     public void setServiceToEdit(Service service) {
 
         this.serviceId = service.getId();
@@ -56,12 +91,20 @@ public class ServiceFormController implements Initializable {
         serviceDescriptionArea.setText(service.getDescription());
         servicePriceField.setText(Double.toString(service.getPrice()));
         serviceDurationField.setText(Integer.toString(service.getDurationMinutes()));
+        serviceCompanyComboBox.setValue(service.getCompany());
         serviceActiveCheckBox.setSelected(service.isActive());
+
+        serviceEmployeeListView.getSelectionModel().clearSelection();
+
+        for (Employee employee : service.getEmployees()) {
+            serviceEmployeeListView.getSelectionModel().select(employee);
+        }
     }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-
+        serviceEmployeeListView.getSelectionModel()
+                .setSelectionMode(SelectionMode.MULTIPLE);
     }
 
     @FXML

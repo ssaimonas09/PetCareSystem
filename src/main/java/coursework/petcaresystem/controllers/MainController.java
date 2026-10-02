@@ -12,6 +12,7 @@ import coursework.petcaresystem.model.Client;
 import coursework.petcaresystem.model.Administrator;
 import coursework.petcaresystem.model.Reservation;
 import coursework.petcaresystem.model.Employee;
+import coursework.petcaresystem.model.CompanyOwner;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -513,6 +514,8 @@ public class MainController implements Initializable {
 
             UserFormController controller = loader.getController();
 
+            controller.setAvailableCompanies(companies);
+
             int nextId = 1;
 
             for (User user : users) {
@@ -533,6 +536,35 @@ public class MainController implements Initializable {
             User newUser = controller.getUser();
 
             if (newUser != null) {
+                if (newUser instanceof Employee employee) {
+                    Company company = controller.getSelectedCompany();
+
+                    if (company != null) {
+                        company.addEmployee(employee);
+                    }
+                }
+
+                if (newUser instanceof CompanyOwner companyOwner) {
+                    Company company = controller.getSelectedCompany();
+
+                    if (company != null) {
+                        if (company.getOwner() != null) {
+
+                            Alert alert = new Alert(Alert.AlertType.WARNING);
+                            alert.setTitle("Cannot assign company");
+                            alert.setHeaderText("Company already has an owner.");
+                            alert.setContentText("Select another company.");
+                            alert.showAndWait();
+
+                            return;
+                        }
+
+                        companyOwner.assignCompany(company);
+                    }
+
+                    companyTable.refresh();
+                }
+
                 users.add(newUser);
             }
 
@@ -711,6 +743,21 @@ public class MainController implements Initializable {
 
                 return;
             }
+
+            if (employee.getCompany() != null) {
+                employee.getCompany()
+                        .getEmployees()
+                        .remove(employee);
+            }
+        }
+
+        if (selectedUser instanceof CompanyOwner companyOwner) {
+            if (companyOwner.getCompany() != null) {
+                companyOwner.getCompany().setOwner(null);
+                companyOwner.setCompany(null);
+            }
+
+            companyTable.refresh();
         }
 
         users.remove(selectedUser);
@@ -848,6 +895,7 @@ public class MainController implements Initializable {
 
             UserFormController controller = loader.getController();
 
+            controller.setAvailableCompanies(companies);
             controller.setUserToEdit(selectedUser);
 
             Stage stage = new Stage();
@@ -860,6 +908,34 @@ public class MainController implements Initializable {
             User editedUser = controller.getUser();
 
             if (editedUser != null) {
+                if (selectedUser instanceof CompanyOwner selectedOwner
+                        && editedUser instanceof CompanyOwner) {
+                    Company oldCompany = selectedOwner.getCompany();
+                    Company newCompany = controller.getSelectedCompany();
+
+                    if (newCompany != null && newCompany != oldCompany
+                            && newCompany.getOwner() != null) {
+
+                        Alert alert = new Alert(Alert.AlertType.WARNING);
+                        alert.setTitle("Cannot assign company");
+                        alert.setHeaderText("Company already has an owner.");
+                        alert.setContentText("Select another company.");
+                        alert.showAndWait();
+
+                        return;
+                    }
+
+                    if (oldCompany != null && oldCompany != newCompany) {
+                        oldCompany.setOwner(null);
+                    }
+
+                    if (newCompany != null) {
+                        selectedOwner.assignCompany(newCompany);
+                    } else {
+                        selectedOwner.setCompany(null);
+                    }
+                }
+
                 selectedUser.setUsername(editedUser.getUsername());
                 selectedUser.setPasswordHash(editedUser.getPasswordHash());
                 selectedUser.setFirstName(editedUser.getFirstName());
@@ -870,12 +946,29 @@ public class MainController implements Initializable {
 
                 if (selectedUser instanceof Employee selectedEmployee
                         && editedUser instanceof Employee editedEmployee) {
+                    Company newCompany = controller.getSelectedCompany();
+                    Company oldCompany = selectedEmployee.getCompany();
+
+                    if (oldCompany != null && oldCompany != newCompany) {
+                        oldCompany.getEmployees().remove(selectedEmployee);
+                    }
+
                     selectedEmployee.setDescription(editedEmployee.getDescription());
                     selectedEmployee.setActive(editedEmployee.isActive());
+
+                    if (newCompany != null) {
+                        newCompany.addEmployee(selectedEmployee);
+                    } else {
+                        selectedEmployee.setCompany(null);
+                    }
                 }
 
                 userTable.refresh();
                 reservationTable.refresh();
+
+                if (selectedUser instanceof CompanyOwner) {
+                    companyTable.refresh();
+                }
             }
 
 
@@ -1013,6 +1106,9 @@ public class MainController implements Initializable {
 
             ServiceFormController controller = loader.getController();
 
+            controller.setAvailableCompanies(companies);
+            controller.setAvailableEmployees(users);
+
             int nextId = 1;
 
             for (Service service : services) {
@@ -1033,6 +1129,16 @@ public class MainController implements Initializable {
             Service newService = controller.getService();
 
             if (newService != null) {
+                Company company = controller.getSelectedCompany();
+
+                if (company != null) {
+                    company.addService(newService);
+                }
+
+                for (Employee employee : controller.getSelectedEmployees()) {
+                    newService.assignEmployee(employee);
+                }
+
                 services.add(newService);
             }
 
@@ -1061,6 +1167,12 @@ public class MainController implements Initializable {
             return;
         }
 
+        if (selectedService.getCompany() != null) {
+            selectedService.getCompany()
+                    .getServices()
+                    .remove(selectedService);
+        }
+
         services.remove(selectedService);
     }
 
@@ -1085,6 +1197,8 @@ public class MainController implements Initializable {
 
             ServiceFormController controller = loader.getController();
 
+            controller.setAvailableCompanies(companies);
+            controller.setAvailableEmployees(users);
             controller.setServiceToEdit(selectedService);
 
             Stage stage = new Stage();
@@ -1095,13 +1209,32 @@ public class MainController implements Initializable {
             stage.showAndWait();
 
             Service editedService = controller.getService();
+            Company newCompany = controller.getSelectedCompany();
 
             if (editedService != null) {
+                Company oldCompany = selectedService.getCompany();
+
+                if (oldCompany != null && oldCompany != newCompany) {
+                    oldCompany.getServices().remove(selectedService);
+                }
+
                 selectedService.setName(editedService.getName());
                 selectedService.setDescription(editedService.getDescription());
                 selectedService.setPrice(editedService.getPrice());
                 selectedService.setDurationMinutes(editedService.getDurationMinutes());
                 selectedService.setActive(editedService.isActive());
+
+                if (newCompany != null) {
+                    newCompany.addService(selectedService);
+                } else {
+                    selectedService.setCompany(null);
+                }
+
+                selectedService.getEmployees().clear();
+
+                for (Employee employee : controller.getSelectedEmployees()) {
+                    selectedService.assignEmployee(employee);
+                }
 
                 serviceTable.refresh();
                 reservationTable.refresh();

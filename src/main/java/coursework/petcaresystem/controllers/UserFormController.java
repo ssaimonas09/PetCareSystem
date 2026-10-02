@@ -6,7 +6,9 @@ import coursework.petcaresystem.model.Client;
 import coursework.petcaresystem.model.Employee;
 import coursework.petcaresystem.model.CompanyOwner;
 import coursework.petcaresystem.model.Administrator;
+import coursework.petcaresystem.model.Company;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -45,6 +47,9 @@ public class UserFormController implements Initializable {
     private TextField userPhoneField;
 
     @FXML
+    private ComboBox<Company> userCompanyComboBox;
+
+    @FXML
     private TextArea userDescriptionArea;
 
     @FXML
@@ -76,6 +81,14 @@ public class UserFormController implements Initializable {
         return user;
     }
 
+    public void setAvailableCompanies(ObservableList<Company> companies) {
+        userCompanyComboBox.getItems().setAll(companies);
+    }
+
+    public Company getSelectedCompany() {
+        return userCompanyComboBox.getValue();
+    }
+
     public void setUserToEdit(User user) {
 
         this.userId = user.getId();
@@ -92,10 +105,16 @@ public class UserFormController implements Initializable {
 
         userDescriptionArea.setText("");
         userActiveCheckBox.setSelected(false);
+        userCompanyComboBox.setValue(null);
 
         if (user instanceof Employee employee) {
             userDescriptionArea.setText(employee.getDescription());
             userActiveCheckBox.setSelected(employee.isActive());
+            userCompanyComboBox.setValue(employee.getCompany());
+        }
+
+        if (user instanceof CompanyOwner companyOwner) {
+            userCompanyComboBox.setValue(companyOwner.getCompany());
         }
     }
 

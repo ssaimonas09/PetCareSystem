@@ -104,4 +104,9 @@ public class Company {
     public void setOwner(CompanyOwner owner) {
         this.owner = owner;
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }

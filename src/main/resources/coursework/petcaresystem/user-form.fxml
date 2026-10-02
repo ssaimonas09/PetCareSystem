@@ -40,6 +40,9 @@
         <Label text="Phone" />
         <TextField fx:id="userPhoneField" />
 
+        <Label text="Company" />
+        <ComboBox fx:id="userCompanyComboBox" prefWidth="200.0" />
+
         <Label text="Description" />
         <TextArea fx:id="userDescriptionArea" prefHeight="80.0" />
 
