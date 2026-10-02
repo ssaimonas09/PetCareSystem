@@ -97,4 +97,9 @@ public class User {
     public void setBlocked(boolean blocked) {
         this.blocked = blocked;
     }
+
+    @Override
+    public String toString() {
+        return firstName + " " + lastName;
+    }
 }

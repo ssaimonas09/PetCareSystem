@@ -3,12 +3,14 @@ package coursework.petcaresystem.controllers;
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import coursework.petcaresystem.enums.UserRole;
+import coursework.petcaresystem.enums.ReservationStatus;
 import coursework.petcaresystem.model.Pet;
 import coursework.petcaresystem.model.Company;
 import coursework.petcaresystem.model.Service;
 import coursework.petcaresystem.model.User;
 import coursework.petcaresystem.model.Client;
 import coursework.petcaresystem.model.Administrator;
+import coursework.petcaresystem.model.Reservation;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -30,6 +32,42 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
+
+    @FXML
+    private TableView<Reservation> reservationTable;
+
+    @FXML
+    private TableColumn<Reservation, Integer> reservationIdColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationDateColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationTimeColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationClientColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationPetColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationServiceColumn;
+
+    @FXML
+    private TableColumn<Reservation, String> reservationEmployeeColumn;
+
+    @FXML
+    private TableColumn<Reservation, ReservationStatus> reservationStatusColumn;
+
+    @FXML
+    private Button addReservationButton;
+
+    @FXML
+    private Button editReservationButton;
+
+    @FXML
+    private Button deleteReservationButton;
 
     @FXML
     private TableView<User> userTable;
@@ -173,6 +211,9 @@ public class MainController implements Initializable {
     private final ObservableList<User> users =
             FXCollections.observableArrayList();
 
+    private final ObservableList<Reservation> reservations =
+            FXCollections.observableArrayList();
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
@@ -297,6 +338,71 @@ public class MainController implements Initializable {
         userTable.setItems(users);
 
 
+        // RESERVATION LENTELĖ
+
+        reservationIdColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getId()));
+
+        reservationDateColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getDate()));
+
+        reservationTimeColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getTime()));
+
+        reservationClientColumn.setCellValueFactory(data -> {
+
+            if (data.getValue().getClient() == null) {
+                return new ReadOnlyStringWrapper("-");
+            }
+
+            return new ReadOnlyStringWrapper(
+                    data.getValue().getClient().getFirstName()
+                            + " "
+                            + data.getValue().getClient().getLastName()
+            );
+        });
+
+        reservationPetColumn.setCellValueFactory(data -> {
+
+            if (data.getValue().getPet() == null) {
+                return new ReadOnlyStringWrapper("-");
+            }
+
+            return new ReadOnlyStringWrapper(
+                    data.getValue().getPet().getName()
+            );
+        });
+
+        reservationServiceColumn.setCellValueFactory(data -> {
+
+            if (data.getValue().getService() == null) {
+                return new ReadOnlyStringWrapper("-");
+            }
+
+            return new ReadOnlyStringWrapper(
+                    data.getValue().getService().getName()
+            );
+        });
+
+        reservationEmployeeColumn.setCellValueFactory(data -> {
+
+            if (data.getValue().getEmployee() == null) {
+                return new ReadOnlyStringWrapper("-");
+            }
+
+            return new ReadOnlyStringWrapper(
+                    data.getValue().getEmployee().getFirstName()
+                            + " "
+                            + data.getValue().getEmployee().getLastName()
+            );
+        });
+
+        reservationStatusColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getStatus()));
+
+        reservationTable.setItems(reservations);
+
+
         // Testinis klientas
         users.add(new Client(
                 1,
@@ -345,6 +451,43 @@ public class MainController implements Initializable {
         ));
     }
 
+
+    @FXML
+    private void handleAddReservation() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/reservation-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            ReservationFormController controller = loader.getController();
+
+            int nextId = reservations.size() + 1;
+            controller.setReservationId(nextId);
+            controller.setAvailableData(users, pets, services);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add Reservation");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Reservation newReservation = controller.getReservation();
+
+            if (newReservation != null) {
+                reservations.add(newReservation);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void handleAddUser() {
@@ -461,6 +604,43 @@ public class MainController implements Initializable {
 
 
     @FXML
+    private void handleDeleteReservation() {
+
+        Reservation selectedReservation =
+                reservationTable.getSelectionModel().getSelectedItem();
+
+        if (selectedReservation == null) {
+            return;
+        }
+
+        if (selectedReservation.getClient() != null) {
+            selectedReservation.getClient()
+                    .getReservations()
+                    .remove(selectedReservation);
+        }
+
+        if (selectedReservation.getPet() != null) {
+            selectedReservation.getPet()
+                    .getReservations()
+                    .remove(selectedReservation);
+        }
+
+        if (selectedReservation.getService() != null) {
+            selectedReservation.getService()
+                    .getReservations()
+                    .remove(selectedReservation);
+        }
+
+        if (selectedReservation.getEmployee() != null) {
+            selectedReservation.getEmployee()
+                    .getReservations()
+                    .remove(selectedReservation);
+        }
+
+        reservations.remove(selectedReservation);
+    }
+
+    @FXML
     private void handleDeleteUser() {
 
         User selectedUser = userTable.getSelectionModel().getSelectedItem();
@@ -494,6 +674,78 @@ public class MainController implements Initializable {
         }
 
         companies.remove(selectedCompany);
+    }
+
+    @FXML
+    private void handleEditReservation() {
+
+        Reservation selectedReservation =
+                reservationTable.getSelectionModel().getSelectedItem();
+
+        if (selectedReservation == null) {
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/reservation-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            ReservationFormController controller = loader.getController();
+
+            controller.setAvailableData(users, pets, services);
+            controller.setReservationToEdit(selectedReservation);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Reservation");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Reservation editedReservation = controller.getReservation();
+
+            if (editedReservation != null) {
+
+                editedReservation.setStatus(selectedReservation.getStatus());
+
+                if (selectedReservation.getClient() != null) {
+                    selectedReservation.getClient()
+                            .getReservations()
+                            .remove(selectedReservation);
+                }
+
+                if (selectedReservation.getPet() != null) {
+                    selectedReservation.getPet()
+                            .getReservations()
+                            .remove(selectedReservation);
+                }
+
+                if (selectedReservation.getService() != null) {
+                    selectedReservation.getService()
+                            .getReservations()
+                            .remove(selectedReservation);
+                }
+
+                if (selectedReservation.getEmployee() != null) {
+                    selectedReservation.getEmployee()
+                            .getReservations()
+                            .remove(selectedReservation);
+                }
+
+                int index = reservations.indexOf(selectedReservation);
+                reservations.set(index, editedReservation);
+            }
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

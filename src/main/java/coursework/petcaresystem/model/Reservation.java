@@ -86,6 +86,10 @@ public class Reservation {
         return status;
     }
 
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
+    }
+
     public void setDate(String date) {
         this.date = date;
     }

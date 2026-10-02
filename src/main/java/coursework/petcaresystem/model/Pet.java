@@ -81,4 +81,9 @@ public class Pet {
     public List<Reservation> getReservations() {
         return reservations;
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }

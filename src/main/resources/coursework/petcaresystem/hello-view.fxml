@@ -117,7 +117,34 @@
                 </Tab>
                 <Tab text="Reservations">
                     <content>
-                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                        <BorderPane prefHeight="200.0" prefWidth="200.0">
+                            <center>
+                                <TableView fx:id="reservationTable" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+                                    <columns>
+                                        <TableColumn fx:id="reservationIdColumn" prefWidth="75.0" text="ID" />
+                                        <TableColumn fx:id="reservationDateColumn" prefWidth="100.0" text="Date" />
+                                        <TableColumn fx:id="reservationTimeColumn" prefWidth="75.0" text="Time" />
+                                        <TableColumn fx:id="reservationClientColumn" prefWidth="125.0" text="Client" />
+                                        <TableColumn fx:id="reservationPetColumn" prefWidth="100.0" text="Pet" />
+                                        <TableColumn fx:id="reservationServiceColumn" prefWidth="125.0" text="Service" />
+                                        <TableColumn fx:id="reservationEmployeeColumn" prefWidth="125.0" text="Employee" />
+                                        <TableColumn fx:id="reservationStatusColumn" prefWidth="125.0" text="Status" />
+                                    </columns>
+                                </TableView>
+                            </center>
+                            <bottom>
+                                <HBox prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
+                                    <children>
+                                        <Button fx:id="addReservationButton" mnemonicParsing="false" onAction="#handleAddReservation" text="Add" />
+                                        <Button fx:id="editReservationButton" mnemonicParsing="false" onAction="#handleEditReservation" text="Edit" />
+                                        <Button fx:id="deleteReservationButton" mnemonicParsing="false" onAction="#handleDeleteReservation" text="Delete" />
+                                    </children>
+                                    <padding>
+                                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                    </padding>
+                                </HBox>
+                            </bottom>
+                        </BorderPane>
                     </content>
                 </Tab>
                 <Tab text="Users">
