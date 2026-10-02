@@ -2,9 +2,13 @@ package coursework.petcaresystem.controllers;
 
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
+import coursework.petcaresystem.enums.UserRole;
 import coursework.petcaresystem.model.Pet;
 import coursework.petcaresystem.model.Company;
 import coursework.petcaresystem.model.Service;
+import coursework.petcaresystem.model.User;
+import coursework.petcaresystem.model.Client;
+import coursework.petcaresystem.model.Administrator;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -26,6 +30,42 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
+
+    @FXML
+    private TableView<User> userTable;
+
+    @FXML
+    private TableColumn<User, Integer> userIdColumn;
+
+    @FXML
+    private TableColumn<User, String> userUsernameColumn;
+
+    @FXML
+    private TableColumn<User, String> userFirstNameColumn;
+
+    @FXML
+    private TableColumn<User, String> userLastNameColumn;
+
+    @FXML
+    private TableColumn<User, String> userEmailColumn;
+
+    @FXML
+    private TableColumn<User, String> userPhoneColumn;
+
+    @FXML
+    private TableColumn<User, UserRole> userRoleColumn;
+
+    @FXML
+    private TableColumn<User, Boolean> userBlockedColumn;
+
+    @FXML
+    private Button addUserButton;
+
+    @FXML
+    private Button editUserButton;
+
+    @FXML
+    private Button deleteUserButton;
 
     @FXML
     private TableView<Service> serviceTable;
@@ -130,6 +170,9 @@ public class MainController implements Initializable {
     private final ObservableList<Service> services =
             FXCollections.observableArrayList();
 
+    private final ObservableList<User> users =
+            FXCollections.observableArrayList();
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
@@ -225,6 +268,61 @@ public class MainController implements Initializable {
         serviceTable.setItems(services);
 
 
+        // USER LENTELĖ
+
+        userIdColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getId()));
+
+        userUsernameColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getUsername()));
+
+        userFirstNameColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getFirstName()));
+
+        userLastNameColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getLastName()));
+
+        userEmailColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getEmail()));
+
+        userPhoneColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getPhone()));
+
+        userRoleColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getRole()));
+
+        userBlockedColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().isBlocked()));
+
+        userTable.setItems(users);
+
+
+        // Testinis klientas
+        users.add(new Client(
+                1,
+                "client1",
+                "test-client-hash",
+                "Jonas",
+                "Jonaitis",
+                "client@example.com",
+                "+37060000001",
+                false
+        ));
+
+
+        // Testinis administratorius
+        users.add(new Administrator(
+                2,
+                "admin1",
+                "test-admin-hash",
+                "Ona",
+                "Onaite",
+                "admin@example.com",
+                "+37060000002",
+                true
+        ));
+
+
         // Testinė įmonė
         companies.add(new Company(
                 1,
@@ -247,6 +345,42 @@ public class MainController implements Initializable {
         ));
     }
 
+
+    @FXML
+    private void handleAddUser() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/user-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            UserFormController controller = loader.getController();
+
+            int nextId = users.size() + 1;
+            controller.setUserId(nextId);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add User");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            User newUser = controller.getUser();
+
+            if (newUser != null) {
+                users.add(newUser);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void handleAddPet() {
@@ -327,6 +461,18 @@ public class MainController implements Initializable {
 
 
     @FXML
+    private void handleDeleteUser() {
+
+        User selectedUser = userTable.getSelectionModel().getSelectedItem();
+
+        if (selectedUser == null) {
+            return;
+        }
+
+        users.remove(selectedUser);
+    }
+
+    @FXML
     private void handleDeletePet() {
 
         Pet selectedPet = petTable.getSelectionModel().getSelectedItem();
@@ -348,6 +494,49 @@ public class MainController implements Initializable {
         }
 
         companies.remove(selectedCompany);
+    }
+
+    @FXML
+    private void handleEditUser() {
+
+        User selectedUser = userTable.getSelectionModel().getSelectedItem();
+
+        if (selectedUser == null) {
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/user-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            UserFormController controller = loader.getController();
+
+            controller.setUserToEdit(selectedUser);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit User");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            User editedUser = controller.getUser();
+
+            if (editedUser != null) {
+                int index = users.indexOf(selectedUser);
+                users.set(index, editedUser);
+            }
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

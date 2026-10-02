@@ -122,7 +122,34 @@
                 </Tab>
                 <Tab text="Users">
                     <content>
-                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                        <BorderPane prefHeight="200.0" prefWidth="200.0">
+                            <center>
+                                <TableView fx:id="userTable" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+                                    <columns>
+                                        <TableColumn fx:id="userIdColumn" prefWidth="75.0" text="ID" />
+                                        <TableColumn fx:id="userUsernameColumn" prefWidth="100.0" text="Username" />
+                                        <TableColumn fx:id="userFirstNameColumn" prefWidth="100.0" text="First Name" />
+                                        <TableColumn fx:id="userLastNameColumn" prefWidth="100.0" text="Last Name" />
+                                        <TableColumn fx:id="userEmailColumn" prefWidth="175.0" text="Email" />
+                                        <TableColumn fx:id="userPhoneColumn" prefWidth="125.0" text="Phone" />
+                                        <TableColumn fx:id="userRoleColumn" prefWidth="100.0" text="Role" />
+                                        <TableColumn fx:id="userBlockedColumn" prefWidth="75.0" text="Blocked" />
+                                    </columns>
+                                </TableView>
+                            </center>
+                            <bottom>
+                                <HBox prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
+                                    <children>
+                                        <Button fx:id="addUserButton" mnemonicParsing="false" onAction="#handleAddUser" text="Add" />
+                                        <Button fx:id="editUserButton" mnemonicParsing="false" onAction="#handleEditUser" text="Edit" />
+                                        <Button fx:id="deleteUserButton" mnemonicParsing="false" onAction="#handleDeleteUser" text="Delete" />
+                                    </children>
+                                    <padding>
+                                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                    </padding>
+                                </HBox>
+                            </bottom>
+                        </BorderPane>
                     </content>
                 </Tab>
             </tabs>
