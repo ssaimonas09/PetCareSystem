@@ -556,6 +556,8 @@ public class MainController implements Initializable {
 
             PetFormController controller = loader.getController();
 
+            controller.setAvailableClients(users);
+
             int nextId = 1;
 
             for (Pet pet : pets) {
@@ -576,6 +578,12 @@ public class MainController implements Initializable {
             Pet newPet = controller.getPet();
 
             if (newPet != null) {
+                Client owner = controller.getSelectedOwner();
+
+                if (owner != null) {
+                    owner.registerPet(newPet);
+                }
+
                 pets.add(newPet);
             }
 
@@ -726,6 +734,10 @@ public class MainController implements Initializable {
             alert.showAndWait();
 
             return;
+        }
+
+        if (selectedPet.getOwner() != null) {
+            selectedPet.getOwner().getPets().remove(selectedPet);
         }
 
         pets.remove(selectedPet);
@@ -941,6 +953,7 @@ public class MainController implements Initializable {
 
             PetFormController controller = loader.getController();
 
+            controller.setAvailableClients(users);
             controller.setPetToEdit(selectedPet);
 
             Stage stage = new Stage();
@@ -951,13 +964,26 @@ public class MainController implements Initializable {
             stage.showAndWait();
 
             Pet editedPet = controller.getPet();
+            Client newOwner = controller.getSelectedOwner();
 
             if (editedPet != null) {
+                Client oldOwner = selectedPet.getOwner();
+
+                if (oldOwner != null && oldOwner != newOwner) {
+                    oldOwner.getPets().remove(selectedPet);
+                }
+
                 selectedPet.setName(editedPet.getName());
                 selectedPet.setSpecies(editedPet.getSpecies());
                 selectedPet.setBreed(editedPet.getBreed());
                 selectedPet.setSize(editedPet.getSize());
                 selectedPet.setDescription(editedPet.getDescription());
+
+                if (newOwner != null) {
+                    newOwner.registerPet(selectedPet);
+                } else {
+                    selectedPet.setOwner(null);
+                }
 
                 petTable.refresh();
                 reservationTable.refresh();

@@ -3,7 +3,10 @@ package coursework.petcaresystem.controllers;
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import coursework.petcaresystem.model.Pet;
+import coursework.petcaresystem.model.Client;
+import coursework.petcaresystem.model.User;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -29,6 +32,9 @@ public class PetFormController implements Initializable {
 
     @FXML
     private ComboBox<PetSize> sizeComboBox;
+
+    @FXML
+    private ComboBox<Client> petOwnerComboBox;
 
     @FXML
     private TextArea descriptionArea;
@@ -57,6 +63,21 @@ public class PetFormController implements Initializable {
         return pet;
     }
 
+    public Client getSelectedOwner() {
+        return petOwnerComboBox.getValue();
+    }
+
+    public void setAvailableClients(ObservableList<User> users) {
+
+        petOwnerComboBox.getItems().clear();
+
+        for (User user : users) {
+            if (user instanceof Client client) {
+                petOwnerComboBox.getItems().add(client);
+            }
+        }
+    }
+
     public void setPetToEdit(Pet pet) {
 
         this.petId = pet.getId();
@@ -65,6 +86,7 @@ public class PetFormController implements Initializable {
         speciesComboBox.setValue(pet.getSpecies());
         breedField.setText(pet.getBreed());
         sizeComboBox.setValue(pet.getSize());
+        petOwnerComboBox.setValue(pet.getOwner());
         descriptionArea.setText(pet.getDescription());
     }
 

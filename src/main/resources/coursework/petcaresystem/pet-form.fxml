@@ -29,6 +29,9 @@
       <Label text="Size" />
       <ComboBox fx:id="sizeComboBox" prefWidth="200.0" />
 
+      <Label text="Owner" />
+      <ComboBox fx:id="petOwnerComboBox" prefWidth="200.0" />
+
       <Label text="Description" />
       <TextArea fx:id="descriptionArea" prefHeight="150.0" />
 
