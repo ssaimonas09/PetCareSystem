@@ -3,6 +3,8 @@ package coursework.petcaresystem.controllers;
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import coursework.petcaresystem.model.Pet;
+import coursework.petcaresystem.model.Company;
+import coursework.petcaresystem.model.Service;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -24,6 +26,69 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
+
+    @FXML
+    private TableView<Service> serviceTable;
+
+    @FXML
+    private TableColumn<Service, Integer> serviceIdColumn;
+
+    @FXML
+    private TableColumn<Service, String> serviceNameColumn;
+
+    @FXML
+    private TableColumn<Service, String> serviceDescriptionColumn;
+
+    @FXML
+    private TableColumn<Service, Double> servicePriceColumn;
+
+    @FXML
+    private TableColumn<Service, Integer> serviceDurationColumn;
+
+    @FXML
+    private TableColumn<Service, Boolean> serviceActiveColumn;
+
+    @FXML
+    private Button addServiceButton;
+
+    @FXML
+    private Button editServiceButton;
+
+    @FXML
+    private Button deleteServiceButton;
+
+    @FXML
+    private TableView<Company> companyTable;
+
+    @FXML
+    private TableColumn<Company, Integer> companyIdColumn;
+
+    @FXML
+    private TableColumn<Company, String> companyNameColumn;
+
+    @FXML
+    private TableColumn<Company, String> companyCityColumn;
+
+    @FXML
+    private TableColumn<Company, String> companyAddressColumn;
+
+    @FXML
+    private TableColumn<Company, String> companyDescriptionColumn;
+
+    @FXML
+    private TableColumn<Company, Boolean> companyActiveColumn;
+
+    @FXML
+    private TableColumn<Company, String> companyOwnerColumn;
+
+    @FXML
+    private Button addCompanyButton;
+
+    @FXML
+    private Button editCompanyButton;
+
+    @FXML
+    private Button deleteCompanyButton;
 
     @FXML
     private TableView<Pet> petTable;
@@ -59,9 +124,16 @@ public class MainController implements Initializable {
     private final ObservableList<Pet> pets =
             FXCollections.observableArrayList();
 
+    private final ObservableList<Company> companies =
+            FXCollections.observableArrayList();
+
+    private final ObservableList<Service> services =
+            FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+
+        // PET LENTELĖ
 
         idColumn.setCellValueFactory(data ->
                 new ReadOnlyObjectWrapper<>(data.getValue().getId()));
@@ -94,7 +166,77 @@ public class MainController implements Initializable {
         petTable.setItems(pets);
 
 
-        // Kol kas testinis augintinis
+        // COMPANY LENTELĖ
+
+        companyIdColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getId()));
+
+        companyNameColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getName()));
+
+        companyCityColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getCity()));
+
+        companyAddressColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getAddress()));
+
+        companyDescriptionColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getDescription()));
+
+        companyActiveColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().isActive()));
+
+        companyOwnerColumn.setCellValueFactory(data -> {
+
+            if (data.getValue().getOwner() == null) {
+                return new ReadOnlyStringWrapper("-");
+            }
+
+            return new ReadOnlyStringWrapper(
+                    data.getValue().getOwner().getFirstName()
+                            + " "
+                            + data.getValue().getOwner().getLastName()
+            );
+        });
+
+        companyTable.setItems(companies);
+
+
+        // SERVICE LENTELĖ
+
+        serviceIdColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getId()));
+
+        serviceNameColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getName()));
+
+        serviceDescriptionColumn.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getDescription()));
+
+        servicePriceColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getPrice()));
+
+        serviceDurationColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().getDurationMinutes()));
+
+        serviceActiveColumn.setCellValueFactory(data ->
+                new ReadOnlyObjectWrapper<>(data.getValue().isActive()));
+
+        serviceTable.setItems(services);
+
+
+        // Testinė įmonė
+        companies.add(new Company(
+                1,
+                "Happy Paws",
+                "Vilnius",
+                "Gedimino pr. 1",
+                "Pet care company",
+                true
+        ));
+
+
+        // Testinis augintinis
         pets.add(new Pet(
                 1,
                 "Reksas",
@@ -141,6 +283,49 @@ public class MainController implements Initializable {
             e.printStackTrace();
         }
     }
+
+    @FXML
+    private void handleAddCompany() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/company-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            CompanyFormController controller = loader.getController();
+
+            int nextId = companies.size() + 1;
+            controller.setCompanyId(nextId);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add Company");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Company newCompany = controller.getCompany();
+
+            if (newCompany != null) {
+                companies.add(newCompany);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+
+
+
+
     @FXML
     private void handleDeletePet() {
 
@@ -152,4 +337,197 @@ public class MainController implements Initializable {
 
         pets.remove(selectedPet);
     }
+
+    @FXML
+    private void handleDeleteCompany() {
+
+        Company selectedCompany = companyTable.getSelectionModel().getSelectedItem();
+
+        if (selectedCompany == null) {
+            return;
+        }
+
+        companies.remove(selectedCompany);
+    }
+
+    @FXML
+    private void handleEditCompany() {
+
+        Company selectedCompany = companyTable.getSelectionModel().getSelectedItem();
+
+        if (selectedCompany == null) {
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/company-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            CompanyFormController controller = loader.getController();
+
+            controller.setCompanyToEdit(selectedCompany);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Company");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Company editedCompany = controller.getCompany();
+
+            if (editedCompany != null) {
+                int index = companies.indexOf(selectedCompany);
+                companies.set(index, editedCompany);
+            }
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleEditPet() {
+
+        Pet selectedPet = petTable.getSelectionModel().getSelectedItem();
+
+        if (selectedPet == null) {
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/pet-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            PetFormController controller = loader.getController();
+
+            controller.setPetToEdit(selectedPet);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Pet");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Pet editedPet = controller.getPet();
+
+            if (editedPet != null) {
+                int index = pets.indexOf(selectedPet);
+                pets.set(index, editedPet);
+            }
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+
+    @FXML
+    private void handleAddService() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/service-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            ServiceFormController controller = loader.getController();
+
+            int nextId = services.size() + 1;
+            controller.setServiceId(nextId);
+
+            Stage stage = new Stage();
+            stage.setTitle("Add Service");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Service newService = controller.getService();
+
+            if (newService != null) {
+                services.add(newService);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleDeleteService() {
+
+        Service selectedService = serviceTable.getSelectionModel().getSelectedItem();
+
+        if (selectedService == null) {
+            return;
+        }
+
+        services.remove(selectedService);
+    }
+
+    @FXML
+    private void handleEditService() {
+
+        Service selectedService = serviceTable.getSelectionModel().getSelectedItem();
+
+        if (selectedService == null) {
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/coursework/petcaresystem/service-form.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            ServiceFormController controller = loader.getController();
+
+            controller.setServiceToEdit(selectedService);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Service");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+
+            stage.showAndWait();
+
+            Service editedService = controller.getService();
+
+            if (editedService != null) {
+                int index = services.indexOf(selectedService);
+                services.set(index, editedService);
+            }
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 }

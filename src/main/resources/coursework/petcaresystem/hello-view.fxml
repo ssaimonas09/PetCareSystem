@@ -36,9 +36,8 @@
                             <bottom>
                                 <HBox prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
                                     <children>
-                                        <Button fx:id="addPetButton"
-                                                mnemonicParsing="false" onAction="#handleAddPet" text="Add" />
-                                        <Button fx:id="editPetButton" mnemonicParsing="false" text="Edit" />
+                                        <Button fx:id="addPetButton" mnemonicParsing="false" onAction="#handleAddPet" text="Add" />
+                                        <Button fx:id="editPetButton" mnemonicParsing="false" onAction="#handleEditPet" text="Edit" />
                                         <Button fx:id="deletePetButton" mnemonicParsing="false" onAction="#handleDeletePet" text="Delete" />
                                     </children>
                                     <padding>
@@ -50,13 +49,70 @@
                     </content>
                 </Tab>
                 <Tab text="Companies">
-                    <content>
-                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
-                    </content>
+               <content>
+                  <BorderPane prefHeight="200.0" prefWidth="200.0">
+                     <center>
+                        <TableView fx:id="companyTable" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+                          <columns>
+                            <TableColumn fx:id="companyIdColumn" prefWidth="75.0" text="ID" />
+                            <TableColumn fx:id="companyNameColumn" prefWidth="75.0" text="Name" />
+                              <TableColumn fx:id="companyCityColumn" prefWidth="75.0" text="City" />
+                              <TableColumn fx:id="companyAddressColumn" prefWidth="75.0" text="Adress" />
+                              <TableColumn fx:id="companyDescriptionColumn" prefWidth="75.0" text="Description" />
+                              <TableColumn fx:id="companyActiveColumn" prefWidth="75.0" text="Active" />
+                              <TableColumn fx:id="companyOwnerColumn" prefWidth="75.0" text="Owner" />
+                          </columns>
+                        </TableView>
+                     </center>
+                     <bottom>
+                        <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
+                           <children>
+                               <Button fx:id="addCompanyButton"
+                                       mnemonicParsing="false"
+                                       onAction="#handleAddCompany"
+                                       text="Add" />
+                              <Button fx:id="editCompanyButton" mnemonicParsing="false" onAction="#handleEditCompany" text="Edit" />
+                              <Button fx:id="deleteCompanyButton" mnemonicParsing="false" onAction="#handleDeleteCompany" text="Delete" />
+                           </children>
+                           <BorderPane.margin>
+                              <Insets />
+                           </BorderPane.margin>
+                           <padding>
+                              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                           </padding>
+                        </HBox>
+                     </bottom>
+                  </BorderPane>
+               </content>
                 </Tab>
                 <Tab text="Services">
                     <content>
-                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                        <BorderPane prefHeight="200.0" prefWidth="200.0">
+                            <center>
+                                <TableView fx:id="serviceTable" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+                                    <columns>
+                                        <TableColumn fx:id="serviceIdColumn" prefWidth="75.0" text="ID" />
+                                        <TableColumn fx:id="serviceNameColumn" prefWidth="75.0" text="Name" />
+                                        <TableColumn fx:id="serviceDescriptionColumn" prefWidth="75.0" text="Description" />
+                                        <TableColumn fx:id="servicePriceColumn" prefWidth="75.0" text="Price" />
+                                        <TableColumn fx:id="serviceDurationColumn" prefWidth="75.0" text="Duration" />
+                                        <TableColumn fx:id="serviceActiveColumn" prefWidth="75.0" text="Active" />
+                                    </columns>
+                                </TableView>
+                            </center>
+                            <bottom>
+                                <HBox prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
+                                    <children>
+                                        <Button fx:id="addServiceButton" mnemonicParsing="false" onAction="#handleAddService" text="Add" />
+                                        <Button fx:id="editServiceButton" mnemonicParsing="false" onAction="#handleEditService" text="Edit" />
+                                        <Button fx:id="deleteServiceButton" mnemonicParsing="false" onAction="#handleDeleteService" text="Delete" />
+                                    </children>
+                                    <padding>
+                                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                    </padding>
+                                </HBox>
+                            </bottom>
+                        </BorderPane>
                     </content>
                 </Tab>
                 <Tab text="Reservations">

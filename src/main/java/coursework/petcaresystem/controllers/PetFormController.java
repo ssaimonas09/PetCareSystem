@@ -57,6 +57,17 @@ public class PetFormController implements Initializable {
         return pet;
     }
 
+    public void setPetToEdit(Pet pet) {
+
+        this.petId = pet.getId();
+
+        nameField.setText(pet.getName());
+        speciesComboBox.setValue(pet.getSpecies());
+        breedField.setText(pet.getBreed());
+        sizeComboBox.setValue(pet.getSize());
+        descriptionArea.setText(pet.getDescription());
+    }
+
     @FXML
     private void handleSave() {
 
