@@ -11,6 +11,7 @@ import coursework.petcaresystem.model.User;
 import coursework.petcaresystem.model.Client;
 import coursework.petcaresystem.model.Administrator;
 import coursework.petcaresystem.model.Reservation;
+import coursework.petcaresystem.model.Employee;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -21,6 +22,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -467,7 +469,14 @@ public class MainController implements Initializable {
 
             ReservationFormController controller = loader.getController();
 
-            int nextId = reservations.size() + 1;
+            int nextId = 1;
+
+            for (Reservation reservation : reservations) {
+                if (reservation.getId() >= nextId) {
+                    nextId = reservation.getId() + 1;
+                }
+            }
+
             controller.setReservationId(nextId);
             controller.setAvailableData(users, pets, services);
 
@@ -504,7 +513,14 @@ public class MainController implements Initializable {
 
             UserFormController controller = loader.getController();
 
-            int nextId = users.size() + 1;
+            int nextId = 1;
+
+            for (User user : users) {
+                if (user.getId() >= nextId) {
+                    nextId = user.getId() + 1;
+                }
+            }
+
             controller.setUserId(nextId);
 
             Stage stage = new Stage();
@@ -540,7 +556,14 @@ public class MainController implements Initializable {
 
             PetFormController controller = loader.getController();
 
-            int nextId = pets.size() + 1;
+            int nextId = 1;
+
+            for (Pet pet : pets) {
+                if (pet.getId() >= nextId) {
+                    nextId = pet.getId() + 1;
+                }
+            }
+
             controller.setPetId(nextId);
 
             Stage stage = new Stage();
@@ -576,7 +599,14 @@ public class MainController implements Initializable {
 
             CompanyFormController controller = loader.getController();
 
-            int nextId = companies.size() + 1;
+            int nextId = 1;
+
+            for (Company company : companies) {
+                if (company.getId() >= nextId) {
+                    nextId = company.getId() + 1;
+                }
+            }
+
             controller.setCompanyId(nextId);
 
             Stage stage = new Stage();
@@ -649,6 +679,32 @@ public class MainController implements Initializable {
             return;
         }
 
+        if (selectedUser instanceof Client client) {
+            if (!client.getReservations().isEmpty()) {
+
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Cannot delete");
+                alert.setHeaderText("Client is used by a reservation.");
+                alert.setContentText("Delete the related reservation first.");
+                alert.showAndWait();
+
+                return;
+            }
+        }
+
+        if (selectedUser instanceof Employee employee) {
+            if (!employee.getReservations().isEmpty()) {
+
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Cannot delete");
+                alert.setHeaderText("Employee is used by a reservation.");
+                alert.setContentText("Delete the related reservation first.");
+                alert.showAndWait();
+
+                return;
+            }
+        }
+
         users.remove(selectedUser);
     }
 
@@ -658,6 +714,17 @@ public class MainController implements Initializable {
         Pet selectedPet = petTable.getSelectionModel().getSelectedItem();
 
         if (selectedPet == null) {
+            return;
+        }
+
+        if (!selectedPet.getReservations().isEmpty()) {
+
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Cannot delete");
+            alert.setHeaderText("Pet is used by a reservation.");
+            alert.setContentText("Delete the related reservation first.");
+            alert.showAndWait();
+
             return;
         }
 
@@ -781,8 +848,22 @@ public class MainController implements Initializable {
             User editedUser = controller.getUser();
 
             if (editedUser != null) {
-                int index = users.indexOf(selectedUser);
-                users.set(index, editedUser);
+                selectedUser.setUsername(editedUser.getUsername());
+                selectedUser.setPasswordHash(editedUser.getPasswordHash());
+                selectedUser.setFirstName(editedUser.getFirstName());
+                selectedUser.setLastName(editedUser.getLastName());
+                selectedUser.setEmail(editedUser.getEmail());
+                selectedUser.setPhone(editedUser.getPhone());
+                selectedUser.setBlocked(editedUser.isBlocked());
+
+                if (selectedUser instanceof Employee selectedEmployee
+                        && editedUser instanceof Employee editedEmployee) {
+                    selectedEmployee.setDescription(editedEmployee.getDescription());
+                    selectedEmployee.setActive(editedEmployee.isActive());
+                }
+
+                userTable.refresh();
+                reservationTable.refresh();
             }
 
 
@@ -824,8 +905,13 @@ public class MainController implements Initializable {
             Company editedCompany = controller.getCompany();
 
             if (editedCompany != null) {
-                int index = companies.indexOf(selectedCompany);
-                companies.set(index, editedCompany);
+                selectedCompany.setName(editedCompany.getName());
+                selectedCompany.setCity(editedCompany.getCity());
+                selectedCompany.setAddress(editedCompany.getAddress());
+                selectedCompany.setDescription(editedCompany.getDescription());
+                selectedCompany.setActive(editedCompany.isActive());
+
+                companyTable.refresh();
             }
 
 
@@ -867,8 +953,14 @@ public class MainController implements Initializable {
             Pet editedPet = controller.getPet();
 
             if (editedPet != null) {
-                int index = pets.indexOf(selectedPet);
-                pets.set(index, editedPet);
+                selectedPet.setName(editedPet.getName());
+                selectedPet.setSpecies(editedPet.getSpecies());
+                selectedPet.setBreed(editedPet.getBreed());
+                selectedPet.setSize(editedPet.getSize());
+                selectedPet.setDescription(editedPet.getDescription());
+
+                petTable.refresh();
+                reservationTable.refresh();
             }
 
 
@@ -895,7 +987,14 @@ public class MainController implements Initializable {
 
             ServiceFormController controller = loader.getController();
 
-            int nextId = services.size() + 1;
+            int nextId = 1;
+
+            for (Service service : services) {
+                if (service.getId() >= nextId) {
+                    nextId = service.getId() + 1;
+                }
+            }
+
             controller.setServiceId(nextId);
 
             Stage stage = new Stage();
@@ -922,6 +1021,17 @@ public class MainController implements Initializable {
         Service selectedService = serviceTable.getSelectionModel().getSelectedItem();
 
         if (selectedService == null) {
+            return;
+        }
+
+        if (!selectedService.getReservations().isEmpty()) {
+
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Cannot delete");
+            alert.setHeaderText("Service is used by a reservation.");
+            alert.setContentText("Delete the related reservation first.");
+            alert.showAndWait();
+
             return;
         }
 
@@ -961,8 +1071,14 @@ public class MainController implements Initializable {
             Service editedService = controller.getService();
 
             if (editedService != null) {
-                int index = services.indexOf(selectedService);
-                services.set(index, editedService);
+                selectedService.setName(editedService.getName());
+                selectedService.setDescription(editedService.getDescription());
+                selectedService.setPrice(editedService.getPrice());
+                selectedService.setDurationMinutes(editedService.getDurationMinutes());
+                selectedService.setActive(editedService.isActive());
+
+                serviceTable.refresh();
+                reservationTable.refresh();
             }
 
 
