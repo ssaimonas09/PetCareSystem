@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="500.0" prefWidth="450.0" spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.ReservationFormController">
+<VBox prefHeight="560.0" prefWidth="450.0" spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.ReservationFormController">
 
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
@@ -33,6 +33,9 @@
 
         <Label text="Employee" />
         <ComboBox fx:id="reservationEmployeeComboBox" prefWidth="200.0" />
+
+        <Label text="Status" />
+        <ComboBox fx:id="reservationStatusComboBox" prefWidth="200.0" />
 
         <HBox spacing="10.0">
             <children>

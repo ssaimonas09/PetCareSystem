@@ -1,5 +1,6 @@
 package coursework.petcaresystem.controllers;
 
+import coursework.petcaresystem.enums.ReservationStatus;
 import coursework.petcaresystem.model.Reservation;
 import coursework.petcaresystem.model.User;
 import coursework.petcaresystem.model.Client;
@@ -40,6 +41,9 @@ public class ReservationFormController implements Initializable {
     private ComboBox<Employee> reservationEmployeeComboBox;
 
     @FXML
+    private ComboBox<ReservationStatus> reservationStatusComboBox;
+
+    @FXML
     private Button reservationSaveButton;
 
     @FXML
@@ -50,7 +54,8 @@ public class ReservationFormController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-
+        reservationStatusComboBox.getItems().setAll(ReservationStatus.values());
+        reservationStatusComboBox.setValue(ReservationStatus.PENDING);
     }
 
     public void setReservationId(int reservationId) {
@@ -71,6 +76,7 @@ public class ReservationFormController implements Initializable {
         reservationPetComboBox.setValue(reservation.getPet());
         reservationServiceComboBox.setValue(reservation.getService());
         reservationEmployeeComboBox.setValue(reservation.getEmployee());
+        reservationStatusComboBox.setValue(reservation.getStatus());
     }
 
     public void setAvailableData(ObservableList<User> users,
@@ -130,6 +136,8 @@ public class ReservationFormController implements Initializable {
                 selectedService,
                 selectedEmployee
         );
+
+        reservation.setStatus(reservationStatusComboBox.getValue());
 
         Stage stage = (Stage) reservationSaveButton.getScene().getWindow();
         stage.close();

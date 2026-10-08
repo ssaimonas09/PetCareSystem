@@ -1,10 +1,16 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Company {
 
+    @Id
     private int id;
     private String name;
     private String city;
@@ -12,9 +18,17 @@ public class Company {
     private String description;
     private boolean active;
 
+    @Transient
     private CompanyOwner owner;
+
+    @Transient
     private List<Employee> employees;
+
+    @Transient
     private List<Service> services;
+
+    public Company() {
+    }
 
     public Company(int id, String name, String city,
                    String address, String description,

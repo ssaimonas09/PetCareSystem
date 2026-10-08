@@ -1,5 +1,7 @@
 package coursework.petcaresystem.controllers;
 
+import coursework.petcaresystem.HelloApplication;
+import coursework.petcaresystem.hibernate.GenericHibernate;
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import coursework.petcaresystem.enums.UserRole;
@@ -35,6 +37,9 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
+
+    private GenericHibernate genericHibernate =
+            new GenericHibernate(HelloApplication.entityManagerFactory);
 
     @FXML
     private TableView<Reservation> reservationTable;
@@ -659,6 +664,7 @@ public class MainController implements Initializable {
             Company newCompany = controller.getCompany();
 
             if (newCompany != null) {
+                genericHibernate.create(newCompany);
                 companies.add(newCompany);
             }
 
@@ -730,6 +736,17 @@ public class MainController implements Initializable {
 
                 return;
             }
+
+            if (!client.getPets().isEmpty()) {
+
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Cannot delete");
+                alert.setHeaderText("Client owns pets.");
+                alert.setContentText("Reassign or delete the client's pets first.");
+                alert.showAndWait();
+
+                return;
+            }
         }
 
         if (selectedUser instanceof Employee employee) {
@@ -742,6 +759,19 @@ public class MainController implements Initializable {
                 alert.showAndWait();
 
                 return;
+            }
+
+            for (Service service : services) {
+                if (service.getEmployees().contains(employee)) {
+
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Cannot delete");
+                    alert.setHeaderText("Employee is assigned to a service.");
+                    alert.setContentText("Remove the employee from the service first.");
+                    alert.showAndWait();
+
+                    return;
+                }
             }
 
             if (employee.getCompany() != null) {
@@ -799,6 +829,39 @@ public class MainController implements Initializable {
             return;
         }
 
+        if (selectedCompany.getOwner() != null) {
+
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Cannot delete");
+            alert.setHeaderText("Company has an owner.");
+            alert.setContentText("Remove the company from the owner first.");
+            alert.showAndWait();
+
+            return;
+        }
+
+        if (!selectedCompany.getEmployees().isEmpty()) {
+
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Cannot delete");
+            alert.setHeaderText("Company has employees.");
+            alert.setContentText("Reassign or delete the employees first.");
+            alert.showAndWait();
+
+            return;
+        }
+
+        if (!selectedCompany.getServices().isEmpty()) {
+
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Cannot delete");
+            alert.setHeaderText("Company has services.");
+            alert.setContentText("Reassign or delete the services first.");
+            alert.showAndWait();
+
+            return;
+        }
+
         companies.remove(selectedCompany);
     }
 
@@ -837,8 +900,6 @@ public class MainController implements Initializable {
             Reservation editedReservation = controller.getReservation();
 
             if (editedReservation != null) {
-
-                editedReservation.setStatus(selectedReservation.getStatus());
 
                 if (selectedReservation.getClient() != null) {
                     selectedReservation.getClient()
