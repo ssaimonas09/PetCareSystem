@@ -1,18 +1,29 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
+
 import coursework.petcaresystem.enums.UserRole;
 
-public class User {
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public abstract class User {
 
+    @Id
     private int id;
+    @Column(unique = true)
     private String username;
     private String passwordHash;
     private String firstName;
     private String lastName;
     private String email;
     private String phone;
+    @Enumerated(EnumType.STRING)
     private UserRole role;
     private boolean blocked;
+
+    protected User() {
+    }
 
     public User(int id, String username, String passwordHash,
                 String firstName, String lastName,

@@ -1,16 +1,24 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import coursework.petcaresystem.enums.UserRole;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Employee extends User {
 
     private String description;
     private boolean active;
+    @ManyToOne
     private Company company;
-    private List<Reservation> reservations;
+    @Transient
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected Employee() {
+    }
 
     public Employee(int id, String username, String passwordHash,
                     String firstName, String lastName,

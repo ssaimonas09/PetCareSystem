@@ -1,10 +1,17 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import coursework.petcaresystem.enums.UserRole;
 
+@Entity
 public class CompanyOwner extends User {
 
+    @OneToOne
     private Company company;
+
+    protected CompanyOwner() {
+    }
 
     public CompanyOwner(int id, String username, String passwordHash,
                         String firstName, String lastName,

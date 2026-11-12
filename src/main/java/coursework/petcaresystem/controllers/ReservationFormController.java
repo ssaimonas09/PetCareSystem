@@ -7,6 +7,7 @@ import coursework.petcaresystem.model.Client;
 import coursework.petcaresystem.model.Pet;
 import coursework.petcaresystem.model.Service;
 import coursework.petcaresystem.model.Employee;
+import coursework.petcaresystem.validation.ReservationRules;
 
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -50,6 +51,7 @@ public class ReservationFormController implements Initializable {
     private Button reservationCancelButton;
 
     private Reservation reservation;
+    private Reservation reservationToEdit;
     private int reservationId;
 
     @Override
@@ -67,7 +69,7 @@ public class ReservationFormController implements Initializable {
     }
 
     public void setReservationToEdit(Reservation reservation) {
-
+        this.reservationToEdit = reservation;
         this.reservationId = reservation.getId();
 
         reservationDateField.setText(reservation.getDate());
@@ -77,6 +79,17 @@ public class ReservationFormController implements Initializable {
         reservationServiceComboBox.setValue(reservation.getService());
         reservationEmployeeComboBox.setValue(reservation.getEmployee());
         reservationStatusComboBox.setValue(reservation.getStatus());
+        reservationStatusComboBox.getItems().removeIf(status ->
+                !ReservationRules.canTransition(reservation.getStatus(), status));
+    }
+
+    public void setStatusOnly() {
+        reservationDateField.setDisable(true);
+        reservationTimeField.setDisable(true);
+        reservationClientComboBox.setDisable(true);
+        reservationPetComboBox.setDisable(true);
+        reservationServiceComboBox.setDisable(true);
+        reservationEmployeeComboBox.setDisable(true);
     }
 
     public void setAvailableData(ObservableList<User> users,
@@ -126,6 +139,19 @@ public class ReservationFormController implements Initializable {
         Pet selectedPet = reservationPetComboBox.getValue();
         Service selectedService = reservationServiceComboBox.getValue();
         Employee selectedEmployee = reservationEmployeeComboBox.getValue();
+
+        try {
+            ReservationRules.validate(date, time, selectedClient, selectedPet, selectedService,
+                    selectedEmployee, reservationToEdit == null,
+                    reservationToEdit == null ? null : reservationToEdit.getStatus(),
+                    reservationStatusComboBox.getValue());
+        } catch (IllegalArgumentException error) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invalid reservation");
+            alert.setHeaderText(error.getMessage());
+            alert.showAndWait();
+            return;
+        }
 
         reservation = new Reservation(
                 reservationId,

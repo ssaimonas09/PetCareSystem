@@ -1,14 +1,22 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import coursework.petcaresystem.enums.UserRole;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Client extends User {
 
-    private List<Pet> pets;
-    private List<Reservation> reservations;
+    @Transient
+    private List<Pet> pets = new ArrayList<>();
+    @Transient
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected Client() {
+    }
 
     public Client(int id, String username, String passwordHash,
                   String firstName, String lastName,

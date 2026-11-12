@@ -2,11 +2,15 @@ package coursework.petcaresystem.controllers;
 
 import coursework.petcaresystem.HelloApplication;
 import coursework.petcaresystem.hibernate.GenericHibernate;
+import coursework.petcaresystem.hibernate.CustomHibernate;
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import coursework.petcaresystem.enums.UserRole;
 import coursework.petcaresystem.enums.ReservationStatus;
 import coursework.petcaresystem.model.Pet;
+import coursework.petcaresystem.model.Address;
+import coursework.petcaresystem.model.Message;
+import coursework.petcaresystem.model.Incident;
 import coursework.petcaresystem.model.Company;
 import coursework.petcaresystem.model.Service;
 import coursework.petcaresystem.model.User;
@@ -27,8 +31,15 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+
+import java.util.HashMap;
+import java.util.Map;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -40,6 +51,42 @@ public class MainController implements Initializable {
 
     private GenericHibernate genericHibernate =
             new GenericHibernate(HelloApplication.entityManagerFactory);
+
+    private User currentUser;
+
+    @FXML
+    private Label signedInLabel;
+
+    @FXML private TabPane mainTabs;
+    @FXML private Tab petTab;
+    @FXML private Tab companyTab;
+    @FXML private Tab serviceTab;
+    @FXML private Tab reservationTab;
+    @FXML private Tab userTab;
+    @FXML private Tab relatedTab;
+    @FXML private RelatedRecordsController relatedRecordsController;
+
+    public void setCurrentUser(User user) {
+        if (user == null || user.isBlocked()) {
+            throw new IllegalArgumentException("A signed-in, unblocked user is required");
+        }
+        currentUser = user;
+        signedInLabel.setText(user.getRole() + ": " + user.getUsername());
+        reloadData();
+    }
+
+    @FXML
+    private void handleLogout() {
+        try {
+            Stage stage = (Stage) signedInLabel.getScene().getWindow();
+            HelloApplication.showLogin(stage);
+        } catch (IOException error) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Logout error");
+            alert.setContentText(error.getMessage());
+            alert.showAndWait();
+        }
+    }
 
     @FXML
     private TableView<Reservation> reservationTable;
@@ -142,6 +189,9 @@ public class MainController implements Initializable {
 
     @FXML
     private Button deleteServiceButton;
+
+    @FXML
+    private TextField companyFilterField;
 
     @FXML
     private TableView<Company> companyTable;
@@ -411,57 +461,12 @@ public class MainController implements Initializable {
         reservationTable.setItems(reservations);
 
 
-        // Testinis klientas
-        users.add(new Client(
-                1,
-                "client1",
-                "test-client-hash",
-                "Jonas",
-                "Jonaitis",
-                "client@example.com",
-                "+37060000001",
-                false
-        ));
-
-
-        // Testinis administratorius
-        users.add(new Administrator(
-                2,
-                "admin1",
-                "test-admin-hash",
-                "Ona",
-                "Onaite",
-                "admin@example.com",
-                "+37060000002",
-                true
-        ));
-
-
-        // Testinė įmonė
-        companies.add(new Company(
-                1,
-                "Happy Paws",
-                "Vilnius",
-                "Gedimino pr. 1",
-                "Pet care company",
-                true
-        ));
-
-
-        // Testinis augintinis
-        pets.add(new Pet(
-                1,
-                "Reksas",
-                PetSpecies.DOG,
-                "Labrador",
-                PetSize.LARGE,
-                "Testinis augintinis"
-        ));
     }
-
 
     @FXML
     private void handleAddReservation() {
+
+        if (currentUser == null || currentUser.getRole() != UserRole.ADMIN) return;
 
         try {
 
@@ -496,16 +501,19 @@ public class MainController implements Initializable {
             Reservation newReservation = controller.getReservation();
 
             if (newReservation != null) {
-                reservations.add(newReservation);
+                save(() -> genericHibernate.create(newReservation));
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
     @FXML
     private void handleAddUser() {
+
+        if (currentUser == null || currentUser.getRole() != UserRole.ADMIN
+                && !(currentUser instanceof CompanyOwner)) return;
 
         try {
 
@@ -519,7 +527,10 @@ public class MainController implements Initializable {
 
             UserFormController controller = loader.getController();
 
-            controller.setAvailableCompanies(companies);
+            controller.setAvailableCompanies(manageableCompanies());
+            if (currentUser instanceof CompanyOwner owner) {
+                controller.restrictToEmployee(owner.getCompany());
+            }
 
             int nextId = 1;
 
@@ -541,6 +552,13 @@ public class MainController implements Initializable {
             User newUser = controller.getUser();
 
             if (newUser != null) {
+                if (currentUser instanceof CompanyOwner
+                        && (!(newUser instanceof Employee) || !canManageCompany(controller.getSelectedCompany()))) {
+                    return;
+                }
+                if (usernameTaken(newUser.getUsername(), 0)) {
+                    return;
+                }
                 if (newUser instanceof Employee employee) {
                     Company company = controller.getSelectedCompany();
 
@@ -570,11 +588,11 @@ public class MainController implements Initializable {
                     companyTable.refresh();
                 }
 
-                users.add(newUser);
+                save(() -> genericHibernate.create(newUser));
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -621,11 +639,11 @@ public class MainController implements Initializable {
                     owner.registerPet(newPet);
                 }
 
-                pets.add(newPet);
+                save(() -> genericHibernate.create(newPet));
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -664,12 +682,11 @@ public class MainController implements Initializable {
             Company newCompany = controller.getCompany();
 
             if (newCompany != null) {
-                genericHibernate.create(newCompany);
-                companies.add(newCompany);
+                save(() -> genericHibernate.create(newCompany));
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -682,11 +699,26 @@ public class MainController implements Initializable {
     @FXML
     private void handleDeleteReservation() {
 
+        if (currentUser == null || currentUser.getRole() != UserRole.ADMIN) return;
+
         Reservation selectedReservation =
                 reservationTable.getSelectionModel().getSelectedItem();
 
         if (selectedReservation == null) {
             return;
+        }
+
+        for (Message message : genericHibernate.readAll(Message.class)) {
+            if (message.getReservation().getId() == selectedReservation.getId()) {
+                showDeletionWarning("Reservation has messages or reviews. Delete them first.");
+                return;
+            }
+        }
+        for (Incident incident : genericHibernate.readAll(Incident.class)) {
+            if (incident.getReservation().getId() == selectedReservation.getId()) {
+                showDeletionWarning("Reservation has incidents. Delete them first.");
+                return;
+            }
         }
 
         if (selectedReservation.getClient() != null) {
@@ -713,7 +745,7 @@ public class MainController implements Initializable {
                     .remove(selectedReservation);
         }
 
-        reservations.remove(selectedReservation);
+        save(() -> genericHibernate.delete(Reservation.class, selectedReservation.getId()));
     }
 
     @FXML
@@ -723,6 +755,23 @@ public class MainController implements Initializable {
 
         if (selectedUser == null) {
             return;
+        }
+
+        if (!canManageUser(selectedUser)) return;
+
+        for (Message message : genericHibernate.readAll(Message.class)) {
+            if (message.getSender().getId() == selectedUser.getId()) {
+                showDeletionWarning("User has messages or reviews. Delete them first.");
+                return;
+            }
+        }
+        if (selectedUser instanceof Employee) {
+            for (Incident incident : genericHibernate.readAll(Incident.class)) {
+                if (incident.getReporter().getId() == selectedUser.getId()) {
+                    showDeletionWarning("Employee reported an incident. Delete it first.");
+                    return;
+                }
+            }
         }
 
         if (selectedUser instanceof Client client) {
@@ -790,7 +839,7 @@ public class MainController implements Initializable {
             companyTable.refresh();
         }
 
-        users.remove(selectedUser);
+        save(() -> genericHibernate.delete(User.class, selectedUser.getId()));
     }
 
     @FXML
@@ -817,7 +866,7 @@ public class MainController implements Initializable {
             selectedPet.getOwner().getPets().remove(selectedPet);
         }
 
-        pets.remove(selectedPet);
+        save(() -> genericHibernate.delete(Pet.class, selectedPet.getId()));
     }
 
     @FXML
@@ -827,6 +876,13 @@ public class MainController implements Initializable {
 
         if (selectedCompany == null) {
             return;
+        }
+
+        for (Address address : genericHibernate.readAll(Address.class)) {
+            if (address.getCompany().getId() == selectedCompany.getId()) {
+                showDeletionWarning("Company has addresses. Delete them first.");
+                return;
+            }
         }
 
         if (selectedCompany.getOwner() != null) {
@@ -862,7 +918,7 @@ public class MainController implements Initializable {
             return;
         }
 
-        companies.remove(selectedCompany);
+        save(() -> genericHibernate.delete(Company.class, selectedCompany.getId()));
     }
 
     @FXML
@@ -874,6 +930,8 @@ public class MainController implements Initializable {
         if (selectedReservation == null) {
             return;
         }
+
+        if (!canManageReservation(selectedReservation)) return;
 
         try {
 
@@ -889,6 +947,7 @@ public class MainController implements Initializable {
 
             controller.setAvailableData(users, pets, services);
             controller.setReservationToEdit(selectedReservation);
+            if (currentUser instanceof CompanyOwner) controller.setStatusOnly();
 
             Stage stage = new Stage();
             stage.setTitle("Edit Reservation");
@@ -925,13 +984,12 @@ public class MainController implements Initializable {
                             .remove(selectedReservation);
                 }
 
-                int index = reservations.indexOf(selectedReservation);
-                reservations.set(index, editedReservation);
+                save(() -> genericHibernate.update(editedReservation));
             }
 
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -943,6 +1001,8 @@ public class MainController implements Initializable {
         if (selectedUser == null) {
             return;
         }
+
+        if (!canManageUser(selectedUser)) return;
 
         try {
 
@@ -956,8 +1016,11 @@ public class MainController implements Initializable {
 
             UserFormController controller = loader.getController();
 
-            controller.setAvailableCompanies(companies);
+            controller.setAvailableCompanies(manageableCompanies());
             controller.setUserToEdit(selectedUser);
+            if (currentUser instanceof CompanyOwner owner) {
+                controller.restrictToEmployee(owner.getCompany());
+            }
 
             Stage stage = new Stage();
             stage.setTitle("Edit User");
@@ -969,6 +1032,13 @@ public class MainController implements Initializable {
             User editedUser = controller.getUser();
 
             if (editedUser != null) {
+                if (currentUser instanceof CompanyOwner
+                        && (!(editedUser instanceof Employee) || !canManageCompany(controller.getSelectedCompany()))) {
+                    return;
+                }
+                if (usernameTaken(editedUser.getUsername(), selectedUser.getId())) {
+                    return;
+                }
                 if (selectedUser instanceof CompanyOwner selectedOwner
                         && editedUser instanceof CompanyOwner) {
                     Company oldCompany = selectedOwner.getCompany();
@@ -1024,6 +1094,7 @@ public class MainController implements Initializable {
                     }
                 }
 
+                save(() -> genericHibernate.update(selectedUser));
                 userTable.refresh();
                 reservationTable.refresh();
 
@@ -1034,7 +1105,7 @@ public class MainController implements Initializable {
 
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -1077,12 +1148,13 @@ public class MainController implements Initializable {
                 selectedCompany.setDescription(editedCompany.getDescription());
                 selectedCompany.setActive(editedCompany.isActive());
 
+                save(() -> genericHibernate.update(selectedCompany));
                 companyTable.refresh();
             }
 
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -1139,13 +1211,14 @@ public class MainController implements Initializable {
                     selectedPet.setOwner(null);
                 }
 
+                save(() -> genericHibernate.update(selectedPet));
                 petTable.refresh();
                 reservationTable.refresh();
             }
 
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -1154,6 +1227,8 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleAddService() {
+
+        if (!canManageService(null)) return;
 
         try {
 
@@ -1167,8 +1242,8 @@ public class MainController implements Initializable {
 
             ServiceFormController controller = loader.getController();
 
-            controller.setAvailableCompanies(companies);
-            controller.setAvailableEmployees(users);
+            controller.setAvailableCompanies(manageableCompanies());
+            controller.setAvailableEmployees(manageableEmployees());
 
             int nextId = 1;
 
@@ -1191,6 +1266,7 @@ public class MainController implements Initializable {
 
             if (newService != null) {
                 Company company = controller.getSelectedCompany();
+                if (!canManageCompany(company)) return;
 
                 if (company != null) {
                     company.addService(newService);
@@ -1200,11 +1276,11 @@ public class MainController implements Initializable {
                     newService.assignEmployee(employee);
                 }
 
-                services.add(newService);
+                save(() -> genericHibernate.create(newService));
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
         }
     }
 
@@ -1217,14 +1293,17 @@ public class MainController implements Initializable {
             return;
         }
 
+        if (!canManageService(selectedService)) return;
+
         if (!selectedService.getReservations().isEmpty()) {
-
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Cannot delete");
-            alert.setHeaderText("Service is used by a reservation.");
-            alert.setContentText("Delete the related reservation first.");
-            alert.showAndWait();
-
+            selectedService.setActive(false);
+            if (save(() -> genericHibernate.update(selectedService))) {
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Service deactivated");
+                alert.setHeaderText("Reservation history was kept.");
+                alert.setContentText("This service has reservations, so it was marked inactive.");
+                alert.showAndWait();
+            }
             return;
         }
 
@@ -1234,7 +1313,7 @@ public class MainController implements Initializable {
                     .remove(selectedService);
         }
 
-        services.remove(selectedService);
+        save(() -> genericHibernate.delete(Service.class, selectedService.getId()));
     }
 
     @FXML
@@ -1245,6 +1324,8 @@ public class MainController implements Initializable {
         if (selectedService == null) {
             return;
         }
+
+        if (!canManageService(selectedService)) return;
 
         try {
 
@@ -1258,8 +1339,8 @@ public class MainController implements Initializable {
 
             ServiceFormController controller = loader.getController();
 
-            controller.setAvailableCompanies(companies);
-            controller.setAvailableEmployees(users);
+            controller.setAvailableCompanies(manageableCompanies());
+            controller.setAvailableEmployees(manageableEmployees());
             controller.setServiceToEdit(selectedService);
 
             Stage stage = new Stage();
@@ -1273,6 +1354,7 @@ public class MainController implements Initializable {
             Company newCompany = controller.getSelectedCompany();
 
             if (editedService != null) {
+                if (!canManageCompany(newCompany)) return;
                 Company oldCompany = selectedService.getCompany();
 
                 if (oldCompany != null && oldCompany != newCompany) {
@@ -1297,13 +1379,346 @@ public class MainController implements Initializable {
                     selectedService.assignEmployee(employee);
                 }
 
+                save(() -> genericHibernate.update(selectedService));
                 serviceTable.refresh();
                 reservationTable.refresh();
             }
 
 
         } catch (IOException e) {
-            e.printStackTrace();
+            showFormError(e);
+        }
+    }
+
+
+    private void showDeletionWarning(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Cannot delete");
+        alert.setHeaderText(message);
+        alert.showAndWait();
+    }
+
+    private boolean canManageCompany(Company company) {
+        if (currentUser == null || company == null) return false;
+        if (currentUser.getRole() == UserRole.ADMIN) return true;
+        return currentUser instanceof CompanyOwner owner && owner.getCompany() != null
+                && owner.getCompany().getId() == company.getId();
+    }
+
+    private boolean canManageUser(User user) {
+        if (currentUser == null || user == null) return false;
+        if (currentUser.getRole() == UserRole.ADMIN) return true;
+        return user instanceof Employee employee && canManageCompany(employee.getCompany());
+    }
+
+    private boolean canManageReservation(Reservation reservation) {
+        if (currentUser == null || reservation == null) return false;
+        if (currentUser.getRole() == UserRole.ADMIN) return true;
+        return currentUser instanceof CompanyOwner
+                && reservation.getService() != null
+                && canManageCompany(reservation.getService().getCompany());
+    }
+
+    private boolean canManageService(Service service) {
+        if (currentUser == null) return false;
+        if (currentUser.getRole() == UserRole.ADMIN) return true;
+        if (!(currentUser instanceof CompanyOwner owner) || owner.getCompany() == null) return false;
+        return service == null || service.getCompany() != null
+                && service.getCompany().getId() == owner.getCompany().getId();
+    }
+
+    private ObservableList<Company> manageableCompanies() {
+        ObservableList<Company> allowed = FXCollections.observableArrayList();
+        for (Company company : companies) {
+            if (canManageCompany(company)) allowed.add(company);
+        }
+        return allowed;
+    }
+
+    private ObservableList<User> manageableEmployees() {
+        ObservableList<User> allowed = FXCollections.observableArrayList();
+        for (User user : users) {
+            if (user instanceof Employee employee && canManageCompany(employee.getCompany())) {
+                allowed.add(employee);
+            }
+        }
+        return allowed;
+    }
+
+    private boolean usernameTaken(String username, int currentId) {
+        User existing = new CustomHibernate(HelloApplication.entityManagerFactory)
+                .findUserByUsername(username.trim());
+        if (existing != null && existing.getId() != currentId) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Username already used");
+            alert.setHeaderText("Choose a different username");
+            alert.showAndWait();
+            return true;
+        }
+        return false;
+    }
+
+    private boolean save(Runnable operation) {
+        try {
+            operation.run();
+            reloadData();
+            return true;
+        } catch (RuntimeException error) {
+            showDatabaseError(error);
+            reloadData();
+            return false;
+        }
+    }
+
+    private void showDatabaseError(RuntimeException error) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Database error");
+        alert.setHeaderText("The change was not saved.");
+        alert.setContentText(error.getMessage() == null ? error.toString() : error.getMessage());
+        alert.showAndWait();
+    }
+
+    private void showFormError(IOException error) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Form error");
+        alert.setHeaderText("Could not open the form.");
+        alert.setContentText(error.getMessage() == null ? error.toString() : error.getMessage());
+        alert.showAndWait();
+    }
+
+    private void reloadData() {
+        try {
+            users.setAll(genericHibernate.readAll(User.class));
+            companies.setAll(genericHibernate.readAll(Company.class));
+            pets.setAll(genericHibernate.readAll(Pet.class));
+            services.setAll(genericHibernate.readAll(Service.class));
+            reservations.setAll(genericHibernate.readAll(Reservation.class));
+
+            Map<Integer, User> userById = new HashMap<>();
+            Map<Integer, Company> companyById = new HashMap<>();
+            Map<Integer, Pet> petById = new HashMap<>();
+            Map<Integer, Service> serviceById = new HashMap<>();
+
+            for (User user : users) {
+                userById.put(user.getId(), user);
+            }
+            for (Company company : companies) {
+                companyById.put(company.getId(), company);
+            }
+            for (Pet pet : pets) {
+                petById.put(pet.getId(), pet);
+            }
+            for (Service service : services) {
+                serviceById.put(service.getId(), service);
+            }
+
+            for (User user : users) {
+                if (user instanceof Employee employee && employee.getCompany() != null) {
+                    Company company = companyById.get(employee.getCompany().getId());
+                    employee.setCompany(company);
+                    if (company != null) {
+                        company.getEmployees().add(employee);
+                    }
+                }
+                if (user instanceof CompanyOwner owner && owner.getCompany() != null) {
+                    Company company = companyById.get(owner.getCompany().getId());
+                    owner.setCompany(company);
+                    if (company != null) {
+                        company.setOwner(owner);
+                    }
+                }
+            }
+            for (Pet pet : pets) {
+                if (pet.getOwner() != null) {
+                    Client owner = (Client) userById.get(pet.getOwner().getId());
+                    pet.setOwner(owner);
+                    if (owner != null) {
+                        owner.getPets().add(pet);
+                    }
+                }
+            }
+            for (Service service : services) {
+                if (service.getCompany() != null) {
+                    Company company = companyById.get(service.getCompany().getId());
+                    service.setCompany(company);
+                    if (company != null) {
+                        company.getServices().add(service);
+                    }
+                }
+                for (int i = 0; i < service.getEmployees().size(); i++) {
+                    Employee employee = service.getEmployees().get(i);
+                    service.getEmployees().set(i, (Employee) userById.get(employee.getId()));
+                }
+            }
+            for (Reservation reservation : reservations) {
+                Client client = (Client) userById.get(reservation.getClient().getId());
+                Pet pet = petById.get(reservation.getPet().getId());
+                Service service = serviceById.get(reservation.getService().getId());
+                Employee employee = (Employee) userById.get(reservation.getEmployee().getId());
+                if (client != null) {
+                    client.getReservations().add(reservation);
+                }
+                if (pet != null) {
+                    pet.getReservations().add(reservation);
+                }
+                if (service != null) {
+                    service.getReservations().add(reservation);
+                }
+                if (employee != null) {
+                    employee.getReservations().add(reservation);
+                }
+            }
+            applyRoleView();
+            companyTable.refresh();
+            petTable.refresh();
+            serviceTable.refresh();
+            userTable.refresh();
+            reservationTable.refresh();
+            if (currentUser != null && currentUser.getRole() == UserRole.ADMIN) {
+                relatedRecordsController.reload();
+            }
+        } catch (RuntimeException error) {
+            showDatabaseError(error);
+        }
+    }
+
+    private void applyRoleView() {
+        if (currentUser == null || currentUser.getRole() == UserRole.ADMIN) {
+            userTable.setItems(users);
+            companyTable.setItems(companies);
+            petTable.setItems(pets);
+            serviceTable.setItems(services);
+            reservationTable.setItems(reservations);
+            return;
+        }
+
+        if (!(currentUser instanceof CompanyOwner)) mainTabs.getTabs().remove(userTab);
+        mainTabs.getTabs().remove(relatedTab);
+        companyOwnerColumn.setVisible(false);
+        boolean managesEmployees = currentUser instanceof CompanyOwner owner && owner.getCompany() != null;
+        addUserButton.setDisable(!managesEmployees);
+        editUserButton.setDisable(!managesEmployees);
+        deleteUserButton.setDisable(!managesEmployees);
+        addCompanyButton.setDisable(true);
+        editCompanyButton.setDisable(true);
+        deleteCompanyButton.setDisable(true);
+        addPetButton.setDisable(true);
+        editPetButton.setDisable(true);
+        deletePetButton.setDisable(true);
+        boolean managesServices = currentUser instanceof CompanyOwner owner && owner.getCompany() != null;
+        addServiceButton.setDisable(!managesServices);
+        editServiceButton.setDisable(!managesServices);
+        deleteServiceButton.setDisable(!managesServices);
+        addReservationButton.setDisable(true);
+        editReservationButton.setDisable(!managesEmployees);
+        deleteReservationButton.setDisable(true);
+
+        ObservableList<Company> visibleCompanies = FXCollections.observableArrayList();
+        ObservableList<Pet> visiblePets = FXCollections.observableArrayList();
+        ObservableList<Service> visibleServices = FXCollections.observableArrayList();
+        ObservableList<Reservation> visibleReservations = FXCollections.observableArrayList();
+        ObservableList<User> visibleUsers = FXCollections.observableArrayList();
+
+        if (currentUser instanceof Client) {
+            visibleCompanies.addAll(companies);
+            visibleServices.addAll(services);
+            for (Pet pet : pets) {
+                if (pet.getOwner() != null && pet.getOwner().getId() == currentUser.getId()) {
+                    visiblePets.add(pet);
+                }
+            }
+            for (Reservation reservation : reservations) {
+                if (reservation.getClient() != null && reservation.getClient().getId() == currentUser.getId()) {
+                    visibleReservations.add(reservation);
+                }
+            }
+        } else if (currentUser instanceof Employee employee) {
+            mainTabs.getTabs().remove(petTab);
+            for (Company company : companies) {
+                if (employee.getCompany() != null && company.getId() == employee.getCompany().getId()) {
+                    visibleCompanies.add(company);
+                }
+            }
+            for (Service service : services) {
+                for (Employee assigned : service.getEmployees()) {
+                    if (assigned != null && assigned.getId() == currentUser.getId()) {
+                        visibleServices.add(service);
+                        break;
+                    }
+                }
+            }
+            for (Reservation reservation : reservations) {
+                if (reservation.getEmployee() != null && reservation.getEmployee().getId() == currentUser.getId()) {
+                    visibleReservations.add(reservation);
+                }
+            }
+        } else if (currentUser instanceof CompanyOwner owner) {
+            mainTabs.getTabs().remove(petTab);
+            int companyId = owner.getCompany() == null ? -1 : owner.getCompany().getId();
+            for (Company company : companies) {
+                if (company.getId() == companyId) {
+                    visibleCompanies.add(company);
+                }
+            }
+            for (User user : users) {
+                if (user instanceof Employee employee && employee.getCompany() != null
+                        && employee.getCompany().getId() == companyId) {
+                    visibleUsers.add(employee);
+                }
+            }
+            for (Service service : services) {
+                if (service.getCompany() != null && service.getCompany().getId() == companyId) {
+                    visibleServices.add(service);
+                }
+            }
+            for (Reservation reservation : reservations) {
+                if (reservation.getService() != null && reservation.getService().getCompany() != null
+                        && reservation.getService().getCompany().getId() == companyId) {
+                    visibleReservations.add(reservation);
+                }
+            }
+        }
+
+        companyTable.setItems(visibleCompanies);
+        userTable.setItems(visibleUsers);
+        petTable.setItems(visiblePets);
+        serviceTable.setItems(visibleServices);
+        reservationTable.setItems(visibleReservations);
+    }
+
+    private ObservableList<Company> permittedCompanies() {
+        ObservableList<Company> allowed = FXCollections.observableArrayList();
+        for (Company company : companies) {
+            if (currentUser.getRole() == UserRole.ADMIN || currentUser instanceof Client
+                    || (currentUser instanceof Employee employee && employee.getCompany() != null
+                    && employee.getCompany().getId() == company.getId())
+                    || (currentUser instanceof CompanyOwner owner && owner.getCompany() != null
+                    && owner.getCompany().getId() == company.getId())) {
+                allowed.add(company);
+            }
+        }
+        return allowed;
+    }
+
+    @FXML
+    private void handleFilterCompanies() {
+        try {
+            String text = companyFilterField.getText().trim();
+            if (text.isEmpty()) {
+                applyRoleView();
+            } else {
+                ObservableList<Company> matches = FXCollections.observableArrayList();
+                for (Company result : genericHibernate.searchByText(Company.class, "name", text)) {
+                    for (Company company : permittedCompanies()) {
+                        if (company.getId() == result.getId()) {
+                            matches.add(company);
+                        }
+                    }
+                }
+                companyTable.setItems(matches);
+            }
+        } catch (RuntimeException error) {
+            showDatabaseError(error);
         }
     }
 

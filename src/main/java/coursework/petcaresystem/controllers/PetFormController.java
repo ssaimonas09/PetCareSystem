@@ -96,12 +96,13 @@ public class PetFormController implements Initializable {
         if (nameField.getText().isBlank()
                 || speciesComboBox.getValue() == null
                 || breedField.getText().isBlank()
-                || sizeComboBox.getValue() == null) {
+                || sizeComboBox.getValue() == null
+                || petOwnerComboBox.getValue() == null) {
 
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Missing data");
             alert.setHeaderText("Please fill in all required fields.");
-            alert.setContentText("Name, species, breed and size are required.");
+            alert.setContentText("Name, species, breed, size and owner are required.");
             alert.showAndWait();
 
             return;

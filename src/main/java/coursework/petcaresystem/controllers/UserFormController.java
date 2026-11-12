@@ -7,6 +7,7 @@ import coursework.petcaresystem.model.Employee;
 import coursework.petcaresystem.model.CompanyOwner;
 import coursework.petcaresystem.model.Administrator;
 import coursework.petcaresystem.model.Company;
+import coursework.petcaresystem.security.PasswordUtil;
 
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -18,6 +19,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -47,6 +49,12 @@ public class UserFormController implements Initializable {
     private TextField userPhoneField;
 
     @FXML
+    private VBox companyFields;
+
+    @FXML
+    private VBox employeeFields;
+
+    @FXML
     private ComboBox<Company> userCompanyComboBox;
 
     @FXML
@@ -66,11 +74,41 @@ public class UserFormController implements Initializable {
 
     private User user;
     private int userId;
+    private User userToEdit;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
         userRoleComboBox.getItems().setAll(UserRole.values());
+        userRoleComboBox.valueProperty().addListener((observable, oldRole, newRole) -> showRelatedFields());
+        showRelatedFields();
+    }
+
+    @FXML
+    public void showRelatedFields() {
+        UserRole role = userRoleComboBox.getValue();
+        boolean showCompany = role == UserRole.EMPLOYEE || role == UserRole.COMPANY_OWNER;
+        boolean showEmployee = role == UserRole.EMPLOYEE;
+        companyFields.setVisible(showCompany);
+        companyFields.setManaged(showCompany);
+        employeeFields.setVisible(showEmployee);
+        employeeFields.setManaged(showEmployee);
+    }
+
+    public void restrictToAdmin() {
+        userRoleComboBox.getItems().setAll(UserRole.ADMIN);
+        userRoleComboBox.setValue(UserRole.ADMIN);
+        userRoleComboBox.setDisable(true);
+        userSaveButton.setText("Create administrator");
+    }
+
+    public void restrictToEmployee(Company company) {
+        userRoleComboBox.getItems().setAll(UserRole.EMPLOYEE);
+        userRoleComboBox.setValue(UserRole.EMPLOYEE);
+        userRoleComboBox.setDisable(true);
+        userCompanyComboBox.getItems().setAll(company);
+        userCompanyComboBox.setValue(company);
+        userCompanyComboBox.setDisable(true);
     }
 
     public void setUserId(int userId) {
@@ -91,12 +129,15 @@ public class UserFormController implements Initializable {
 
     public void setUserToEdit(User user) {
 
+        this.userToEdit = user;
         this.userId = user.getId();
 
         userRoleComboBox.setValue(user.getRole());
         userRoleComboBox.setDisable(true);
+        showRelatedFields();
         userUsernameField.setText(user.getUsername());
-        userPasswordField.setText(user.getPasswordHash());
+        userPasswordField.clear();
+        userPasswordField.setPromptText("Leave blank to keep current password");
         userFirstNameField.setText(user.getFirstName());
         userLastNameField.setText(user.getLastName());
         userEmailField.setText(user.getEmail());
@@ -123,7 +164,7 @@ public class UserFormController implements Initializable {
 
         if (userRoleComboBox.getValue() == null
                 || userUsernameField.getText().isBlank()
-                || userPasswordField.getText().isBlank()
+                || (userToEdit == null && userPasswordField.getText().isBlank())
                 || userFirstNameField.getText().isBlank()
                 || userLastNameField.getText().isBlank()
                 || userEmailField.getText().isBlank()) {
@@ -131,18 +172,36 @@ public class UserFormController implements Initializable {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Missing data");
             alert.setHeaderText("Please fill in all required fields.");
-            alert.setContentText("User type, username, password, first name, last name and email are required.");
+            alert.setContentText("User type, username, first name, last name and email are required. New users also need a password.");
             alert.showAndWait();
 
             return;
         }
 
         UserRole role = userRoleComboBox.getValue();
-        String username = userUsernameField.getText();
-        String password = userPasswordField.getText();
+        if (!userEmailField.getText().trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invalid email");
+            alert.setHeaderText("Enter a valid email address.");
+            alert.showAndWait();
+            return;
+        }
+        if ((role == UserRole.EMPLOYEE || role == UserRole.COMPANY_OWNER)
+                && userCompanyComboBox.getValue() == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Missing company");
+            alert.setHeaderText("Select a company for this user.");
+            alert.showAndWait();
+            return;
+        }
+        String username = userUsernameField.getText().trim();
+        String password = userPasswordField.getText().isBlank()
+                ? userToEdit.getPasswordHash()
+                : PasswordUtil.hash(userPasswordField.getText());
+        userPasswordField.clear();
         String firstName = userFirstNameField.getText();
         String lastName = userLastNameField.getText();
-        String email = userEmailField.getText();
+        String email = userEmailField.getText().trim();
         String phone = userPhoneField.getText();
         boolean blocked = userBlockedCheckBox.isSelected();
 

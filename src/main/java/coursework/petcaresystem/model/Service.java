@@ -1,10 +1,14 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Service {
 
+    @Id
     private int id;
     private String name;
     private String description;
@@ -12,9 +16,15 @@ public class Service {
     private int durationMinutes;
     private boolean active;
 
+    @ManyToOne
     private Company company;
-    private List<Employee> employees;
-    private List<Reservation> reservations;
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Employee> employees = new ArrayList<>();
+    @Transient
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected Service() {
+    }
 
     public Service(int id, String name, String description,
                    double price, int durationMinutes,
@@ -23,8 +33,8 @@ public class Service {
         this.id = id;
         this.name = name;
         this.description = description;
-        this.price = price;
-        this.durationMinutes = durationMinutes;
+        setPrice(price);
+        setDurationMinutes(durationMinutes);
         this.active = active;
         this.employees = new ArrayList<>();
         this.reservations = new ArrayList<>();
@@ -77,10 +87,16 @@ public class Service {
     }
 
     public void setPrice(double price) {
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException("Price must be nonnegative and finite.");
+        }
         this.price = price;
     }
 
     public void setDurationMinutes(int durationMinutes) {
+        if (durationMinutes <= 0) {
+            throw new IllegalArgumentException("Duration must be positive.");
+        }
         this.durationMinutes = durationMinutes;
     }
 

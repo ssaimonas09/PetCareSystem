@@ -1,19 +1,32 @@
 package coursework.petcaresystem.model;
 
-import coursework.petcaresystem.enums.ReservationStatus;
+import jakarta.persistence.*;
 
+import coursework.petcaresystem.enums.ReservationStatus;
+import coursework.petcaresystem.validation.ReservationRules;
+
+@Entity
 public class Reservation {
 
+    @Id
     private int id;
     private String date;
     private String time;
 
+    @ManyToOne
     private Client client;
+    @ManyToOne
     private Pet pet;
+    @ManyToOne
     private Service service;
+    @ManyToOne
     private Employee employee;
 
+    @Enumerated(EnumType.STRING)
     private ReservationStatus status;
+
+    protected Reservation() {
+    }
 
     public Reservation(int id, String date, String time,
                        Client client, Pet pet,
@@ -96,5 +109,11 @@ public class Reservation {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void validateBeforeSaving() {
+        ReservationRules.validateCore(date, time, client, pet, service, employee);
     }
 }

@@ -22,10 +22,10 @@ public class Company {
     private CompanyOwner owner;
 
     @Transient
-    private List<Employee> employees;
+    private List<Employee> employees = new ArrayList<>();
 
     @Transient
-    private List<Service> services;
+    private List<Service> services = new ArrayList<>();
 
     public Company() {
     }

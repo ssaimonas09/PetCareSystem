@@ -1,20 +1,31 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import coursework.petcaresystem.enums.PetSize;
 import coursework.petcaresystem.enums.PetSpecies;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Pet {
 
+    @Id
     private int id;
     private String name;
+    @Enumerated(EnumType.STRING)
     private PetSpecies species;
     private String breed;
+    @Enumerated(EnumType.STRING)
     private PetSize size;
     private String description;
+    @ManyToOne
     private Client owner;
-    private List<Reservation> reservations;
+    @Transient
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected Pet() {
+    }
 
     public Pet(int id, String name, PetSpecies species,
                String breed, PetSize size, String description) {

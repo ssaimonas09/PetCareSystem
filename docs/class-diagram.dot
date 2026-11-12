@@ -1,0 +1,40 @@
+digraph PetCareSystem {
+    graph [label="PetCareSystem · LAB1/LAB2", labelloc=t, fontsize=22, fontname="Helvetica", ranksep=0.75, nodesep=0.5, splines=polyline];
+    node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#f2f7fc", color="#56718c"];
+    edge [fontname="Helvetica", fontsize=9, color="#56718c", arrowsize=0.7];
+
+    User [label="{User (abstract)|id · username · passwordHash\lfirstName · lastName · email · phone\lrole · blocked\l}"];
+    Administrator [label="{Administrator|administrator role}"];
+    Client [label="{Client|pet and reservation owner}"];
+    Employee [label="{Employee|description · active}"];
+    CompanyOwner [label="{CompanyOwner|company manager}"];
+    Company [label="{Company|id · name · city · address\ldescription · active\l}"];
+    Address [label="{Address|id · streetAddressLine1 · streetAddressLine2\lcity · stateOrProvince · postalCode · country\l}"];
+    Pet [label="{Pet|id · name · species · breed\lsize · description\l}"];
+    Service [label="{Service|id · name · description\lprice · durationMinutes · active\l}"];
+    Reservation [label="{Reservation|id · date · time · status}"];
+    Message [label="{Message|id · messageTitle · messageBody\ldateCreated · readAt · edited\l}"];
+    Review [label="{Review|rating}"];
+    Incident [label="{Incident|id · regDate · dateChanged\lincidentStatus · incidentMessage\l}"];
+
+    Administrator -> User [arrowhead=empty];
+    Client -> User [arrowhead=empty];
+    Employee -> User [arrowhead=empty];
+    CompanyOwner -> User [arrowhead=empty];
+    Review -> Message [arrowhead=empty];
+
+    CompanyOwner -> Company [label="manages 0..1"];
+    Employee -> Company [label="works for 0..1"];
+    Address -> Company [label="belongs to 1"];
+    Pet -> Client [label="owned by 1"];
+    Service -> Company [label="provided by 1"];
+    Service -> Employee [dir=both, label="assigned 0..*"];
+    Reservation -> Client [label="client 1"];
+    Reservation -> Pet [label="pet 1"];
+    Reservation -> Service [label="service 1"];
+    Reservation -> Employee [label="employee 1"];
+    Message -> Reservation [label="reservation 1"];
+    Message -> User [label="sender 1"];
+    Incident -> Reservation [label="reservation 1"];
+    Incident -> Employee [label="reporter 1"];
+}

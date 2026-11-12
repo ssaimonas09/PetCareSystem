@@ -5,6 +5,8 @@ import jakarta.persistence.Persistence;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import coursework.petcaresystem.controllers.MainController;
+import coursework.petcaresystem.model.User;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -19,11 +21,31 @@ public class HelloApplication extends Application {
         entityManagerFactory =
                 Persistence.createEntityManagerFactory("PetCare");
 
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 900, 600);
-        stage.setTitle("Pet Care System");
-        stage.setScene(scene);
+        showLogin(stage);
+    }
+
+    public static void showLogin(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("login-view.fxml"));
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Pet Care System - Login");
         stage.show();
+    }
+
+    public static void showMain(Stage stage, User user) throws IOException {
+        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
+        Scene scene = new Scene(loader.load(), 900, 600);
+        MainController controller = loader.getController();
+        controller.setCurrentUser(user);
+        stage.setScene(scene);
+        stage.setTitle("Pet Care System");
+        stage.show();
+    }
+
+    @Override
+    public void stop() {
+        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+            entityManagerFactory.close();
+        }
     }
 
     public static void main(String[] args) {

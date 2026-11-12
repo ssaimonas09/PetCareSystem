@@ -112,12 +112,13 @@ public class ServiceFormController implements Initializable {
 
         if (serviceNameField.getText().isBlank()
                 || servicePriceField.getText().isBlank()
-                || serviceDurationField.getText().isBlank()) {
+                || serviceDurationField.getText().isBlank()
+                || serviceCompanyComboBox.getValue() == null) {
 
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Missing data");
             alert.setHeaderText("Please fill in all required fields.");
-            alert.setContentText("Name, price and duration are required.");
+            alert.setContentText("Name, price, duration and company are required.");
             alert.showAndWait();
 
             return;
@@ -138,6 +139,25 @@ public class ServiceFormController implements Initializable {
             alert.showAndWait();
 
             return;
+        }
+
+        if (!Double.isFinite(price) || price < 0 || durationMinutes <= 0) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invalid data");
+            alert.setHeaderText("Price must be nonnegative and duration must be positive.");
+            alert.showAndWait();
+            return;
+        }
+
+        for (Employee employee : getSelectedEmployees()) {
+            if (employee.getCompany() == null
+                    || employee.getCompany().getId() != serviceCompanyComboBox.getValue().getId()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Invalid employee");
+                alert.setHeaderText("Assigned employees must work for the selected company.");
+                alert.showAndWait();
+                return;
+            }
         }
 
         service = new Service(

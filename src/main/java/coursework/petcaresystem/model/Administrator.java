@@ -1,8 +1,14 @@
 package coursework.petcaresystem.model;
 
+import jakarta.persistence.*;
+
 import coursework.petcaresystem.enums.UserRole;
 
+@Entity
 public class Administrator extends User {
+
+    protected Administrator() {
+    }
 
     public Administrator(int id, String username, String passwordHash,
                          String firstName, String lastName,
