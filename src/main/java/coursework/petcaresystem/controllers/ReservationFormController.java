@@ -10,24 +10,29 @@ import coursework.petcaresystem.model.Employee;
 import coursework.petcaresystem.validation.ReservationRules;
 
 import javafx.collections.ObservableList;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
+import javafx.scene.control.DatePicker;
 import javafx.stage.Stage;
 
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.ResourceBundle;
 
 public class ReservationFormController implements Initializable {
 
     @FXML
-    private TextField reservationDateField;
+    private DatePicker reservationDatePicker;
 
     @FXML
-    private TextField reservationTimeField;
+    private ComboBox<String> reservationHourComboBox;
+
+    @FXML
+    private ComboBox<String> reservationMinuteComboBox;
 
     @FXML
     private ComboBox<Client> reservationClientComboBox;
@@ -58,6 +63,24 @@ public class ReservationFormController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         reservationStatusComboBox.getItems().setAll(ReservationStatus.values());
         reservationStatusComboBox.setValue(ReservationStatus.PENDING);
+
+        for (int hour = 0; hour < 24; hour++) {
+            if (hour < 10) {
+                reservationHourComboBox.getItems().add("0" + hour);
+            } else {
+                reservationHourComboBox.getItems().add(Integer.toString(hour));
+            }
+        }
+
+        for (int minute = 0; minute < 60; minute++) {
+            if (minute < 10) {
+                reservationMinuteComboBox.getItems().add("0" + minute);
+            } else {
+                reservationMinuteComboBox.getItems().add(Integer.toString(minute));
+            }
+        }
+        reservationHourComboBox.setValue("10");
+        reservationMinuteComboBox.setValue("00");
     }
 
     public void setReservationId(int reservationId) {
@@ -72,8 +95,9 @@ public class ReservationFormController implements Initializable {
         this.reservationToEdit = reservation;
         this.reservationId = reservation.getId();
 
-        reservationDateField.setText(reservation.getDate());
-        reservationTimeField.setText(reservation.getTime());
+        reservationDatePicker.setValue(LocalDate.parse(reservation.getDate()));
+        reservationHourComboBox.setValue(reservation.getTime().substring(0, 2));
+        reservationMinuteComboBox.setValue(reservation.getTime().substring(3, 5));
         reservationClientComboBox.setValue(reservation.getClient());
         reservationPetComboBox.setValue(reservation.getPet());
         reservationServiceComboBox.setValue(reservation.getService());
@@ -84,8 +108,9 @@ public class ReservationFormController implements Initializable {
     }
 
     public void setStatusOnly() {
-        reservationDateField.setDisable(true);
-        reservationTimeField.setDisable(true);
+        reservationDatePicker.setDisable(true);
+        reservationHourComboBox.setDisable(true);
+        reservationMinuteComboBox.setDisable(true);
         reservationClientComboBox.setDisable(true);
         reservationPetComboBox.setDisable(true);
         reservationServiceComboBox.setDisable(true);
@@ -114,11 +139,36 @@ public class ReservationFormController implements Initializable {
         }
     }
 
+    public void restrictToClient(Client currentClient) {
+        Client clientToSelect = null;
+        for (Client client : reservationClientComboBox.getItems()) {
+            if (client.getId() == currentClient.getId()) {
+                clientToSelect = client;
+            }
+        }
+        reservationClientComboBox.getItems().clear();
+        if (clientToSelect != null) {
+            reservationClientComboBox.getItems().add(clientToSelect);
+            reservationClientComboBox.setValue(clientToSelect);
+        }
+        reservationClientComboBox.setDisable(true);
+
+        ObservableList<Pet> ownPets = FXCollections.observableArrayList();
+        for (Pet pet : reservationPetComboBox.getItems()) {
+            if (pet.getOwner() != null && pet.getOwner().getId() == currentClient.getId()) {
+                ownPets.add(pet);
+            }
+        }
+        reservationPetComboBox.getItems().setAll(ownPets);
+        reservationStatusComboBox.setDisable(true);
+    }
+
     @FXML
     private void handleSave() {
 
-        if (reservationDateField.getText().isBlank()
-                || reservationTimeField.getText().isBlank()
+        if (reservationDatePicker.getValue() == null
+                || reservationHourComboBox.getValue() == null
+                || reservationMinuteComboBox.getValue() == null
                 || reservationClientComboBox.getValue() == null
                 || reservationPetComboBox.getValue() == null
                 || reservationServiceComboBox.getValue() == null
@@ -133,8 +183,8 @@ public class ReservationFormController implements Initializable {
             return;
         }
 
-        String date = reservationDateField.getText();
-        String time = reservationTimeField.getText();
+        String date = reservationDatePicker.getValue().toString();
+        String time = reservationHourComboBox.getValue() + ":" + reservationMinuteComboBox.getValue();
         Client selectedClient = reservationClientComboBox.getValue();
         Pet selectedPet = reservationPetComboBox.getValue();
         Service selectedService = reservationServiceComboBox.getValue();
@@ -163,7 +213,12 @@ public class ReservationFormController implements Initializable {
                 selectedEmployee
         );
 
-        reservation.setStatus(reservationStatusComboBox.getValue());
+        ReservationStatus nextStatus = reservationStatusComboBox.getValue();
+        reservation.setStatus(nextStatus);
+        if (reservationToEdit != null
+                && (nextStatus == ReservationStatus.REJECTED || nextStatus == ReservationStatus.CANCELLED)) {
+            reservation.setStatusReason(reservationToEdit.getStatusReason());
+        }
 
         Stage stage = (Stage) reservationSaveButton.getScene().getWindow();
         stage.close();

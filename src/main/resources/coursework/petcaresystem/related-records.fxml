@@ -3,28 +3,35 @@
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 
-<TabPane tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.RelatedRecordsController">
+<TabPane fx:id="relatedTabs" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.RelatedRecordsController">
     <tabs>
-        <Tab text="Addresses">
+        <Tab fx:id="addressTab" text="Address details">
             <content><BorderPane>
                 <center><TableView fx:id="addressTable" /></center>
                 <bottom><HBox spacing="10.0"><children>
                     <Button text="Add" onAction="#addAddress" />
                     <Button text="Edit" onAction="#editAddress" />
                     <Button text="Delete" onAction="#deleteAddress" />
+                    <TextField fx:id="addressFilterField" promptText="Street, city, postal code, company" />
+                    <Button text="Search / Show all" onAction="#filterAddresses" />
                 </children></HBox></bottom>
             </BorderPane></content>
         </Tab>
-        <Tab text="Messages">
+        <Tab fx:id="messageTab" text="Messages">
             <content><BorderPane>
                 <center><TableView fx:id="messageTable" /></center>
                 <bottom><HBox spacing="10.0"><children>
                     <Button text="Add" onAction="#addMessage" />
-                    <Button text="Edit" onAction="#editMessage" />
-                    <Button text="Delete" onAction="#deleteMessage" />
+                    <Button fx:id="markReadButton" text="Mark as read" onAction="#markMessageRead" />
+                    <Button fx:id="editMessageButton" text="Edit" onAction="#editMessage" />
+                    <Button fx:id="deleteMessageButton" text="Delete" onAction="#deleteMessage" />
+                    <Button text="Refresh" onAction="#reload" />
+                    <TextField fx:id="messageFilterField" promptText="Title, text, sender, reservation" />
+                    <Button text="Search / Show all" onAction="#filterMessages" />
                 </children></HBox></bottom>
             </BorderPane></content>
         </Tab>
@@ -35,16 +42,20 @@
                     <Button text="Add" onAction="#addIncident" />
                     <Button text="Edit" onAction="#editIncident" />
                     <Button text="Delete" onAction="#deleteIncident" />
+                    <TextField fx:id="incidentFilterField" promptText="Description, status, reporter" />
+                    <Button text="Search / Show all" onAction="#filterIncidents" />
                 </children></HBox></bottom>
             </BorderPane></content>
         </Tab>
-        <Tab text="Reviews">
+        <Tab fx:id="reviewTab" text="Reviews">
             <content><BorderPane>
                 <center><TableView fx:id="reviewTable" /></center>
                 <bottom><HBox spacing="10.0"><children>
                     <Button text="Add" onAction="#addReview" />
-                    <Button text="Edit" onAction="#editReview" />
-                    <Button text="Delete" onAction="#deleteReview" />
+                    <Button fx:id="editReviewButton" text="Edit" onAction="#editReview" />
+                    <Button fx:id="deleteReviewButton" text="Delete" onAction="#deleteReview" />
+                    <TextField fx:id="reviewFilterField" promptText="Comment, rating, sender" />
+                    <Button text="Search / Show all" onAction="#filterReviews" />
                 </children></HBox></bottom>
             </BorderPane></content>
         </Tab>

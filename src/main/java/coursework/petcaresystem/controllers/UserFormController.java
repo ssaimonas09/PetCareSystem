@@ -102,6 +102,16 @@ public class UserFormController implements Initializable {
         userSaveButton.setText("Create administrator");
     }
 
+    public void restrictToClient() {
+        userRoleComboBox.getItems().setAll(UserRole.CLIENT);
+        userRoleComboBox.setValue(UserRole.CLIENT);
+        userRoleComboBox.setDisable(true);
+        userBlockedCheckBox.setSelected(false);
+        userBlockedCheckBox.setVisible(false);
+        userBlockedCheckBox.setManaged(false);
+        userSaveButton.setText("Register");
+    }
+
     public void restrictToEmployee(Company company) {
         userRoleComboBox.getItems().setAll(UserRole.EMPLOYEE);
         userRoleComboBox.setValue(UserRole.EMPLOYEE);

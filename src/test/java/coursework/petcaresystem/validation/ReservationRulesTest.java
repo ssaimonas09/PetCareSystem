@@ -79,6 +79,19 @@ class ReservationRulesTest {
     }
 
     @Test
+    void rejectsIncompatiblePetSpeciesAndSize() {
+        service.setAllowedSpecies("CAT");
+        assertThrows(IllegalArgumentException.class,
+                () -> validate(futureDate, "09:30", true, null, ReservationStatus.PENDING));
+        service.setAllowedSpecies("DOG,CAT");
+        service.setAllowedSizes("LARGE");
+        assertThrows(IllegalArgumentException.class,
+                () -> validate(futureDate, "09:30", true, null, ReservationStatus.PENDING));
+        service.setAllowedSizes("SMALL,LARGE");
+        assertDoesNotThrow(() -> validate(futureDate, "09:30", true, null, ReservationStatus.PENDING));
+    }
+
+    @Test
     void enforcesStatusSequence() {
         assertTrue(ReservationRules.canTransition(ReservationStatus.PENDING, ReservationStatus.CONFIRMED));
         assertTrue(ReservationRules.canTransition(ReservationStatus.CONFIRMED, ReservationStatus.IN_PROGRESS));

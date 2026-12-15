@@ -1,0 +1,14 @@
+digraph PetCareArchitecture {
+  graph [rankdir=LR, bgcolor="white", pad=0.25, nodesep=0.55, ranksep=0.9, fontname="Arial"];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#45709d", fontname="Arial", fontsize=12, margin="0.18,0.12"];
+  edge [color="#45709d", arrowsize=0.8, fontname="Arial", fontsize=10];
+  desktop [label="JavaFX darbalaukio programa\nAdministratorius, įmonės vadovas"];
+  android [label="Android programėlė\nKlientas, prižiūrėtojas"];
+  api [label="Spring Boot REST API\nAutentifikavimas, teisės, verslo taisyklės"];
+  db [label="MariaDB pet_care_coursework\nBendra reliacinė duomenų bazė", fillcolor="#e8f5e9", color="#39804a"];
+  files [label="Nuotraukų saugykla\nrest-api/uploads", fillcolor="#fff4e3", color="#ac771e"];
+  desktop -> db [label="JPA / Hibernate"];
+  android -> api [label="JSON / HTTP"];
+  api -> db [label="JPA / Hibernate"];
+  api -> files [label="JPG / PNG"];
+}

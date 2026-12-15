@@ -1,0 +1,23 @@
+digraph PetCareDomain {
+  graph [rankdir=LR, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.75, fontname="Arial"];
+  node [shape=box, style="rounded,filled", fillcolor="#f3f6fa", color="#5d7390", fontname="Arial", fontsize=10, margin="0.12,0.07"];
+  edge [color="#7c8fa4", arrowsize=0.6, fontname="Arial", fontsize=9];
+  User [label="User\nClient / Employee / Owner / Admin"];
+  Company; Pet; Service; Reservation; Message; Review; Incident; WorkSchedule; ScheduleBlock; CareLog; CarePhoto; PublicComment;
+  Company -> Service [label="1 : daug"];
+  Company -> User [label="darbuotojai / vadovas"];
+  User -> Pet [label="savininkas"];
+  User -> Reservation [label="klientas / prižiūrėtojas"];
+  Pet -> Reservation [label="1 : daug"];
+  Service -> Reservation [label="1 : daug"];
+  Reservation -> Message [label="1 : daug"];
+  Message -> Review [label="paveldėjimas", style=dashed];
+  Reservation -> Incident [label="1 : daug"];
+  Reservation -> CareLog [label="1 : 0..1"];
+  CareLog -> CarePhoto [label="1 : daug"];
+  User -> WorkSchedule [label="1 : daug"];
+  User -> ScheduleBlock [label="1 : daug"];
+  Company -> PublicComment [label="0..1 : daug"];
+  User -> PublicComment [label="prižiūrėtojas / autorius"];
+  PublicComment -> PublicComment [label="parent_id", constraint=false];
+}

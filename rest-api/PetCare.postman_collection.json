@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "PetCareSystem REST API",
+    "description": "Lab3 ir kursinio API patikra. Pirmiausia Login; žetonas įrašomas automatiškai.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]
+  },
+  "event": [{
+    "listen": "prerequest",
+    "script": {"exec": [
+      "const tomorrow = new Date();",
+      "tomorrow.setDate(tomorrow.getDate() + 1);",
+      "const yyyy = tomorrow.getFullYear();",
+      "const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');",
+      "const dd = String(tomorrow.getDate()).padStart(2, '0');",
+      "pm.collectionVariables.set('bookingDate', `${yyyy}-${mm}-${dd}`);"
+    ]}
+  }],
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8080"},
+    {"key": "token", "value": ""},
+    {"key": "clientId", "value": "2"},
+    {"key": "employeeId", "value": "3"},
+    {"key": "companyId", "value": "1"},
+    {"key": "serviceId", "value": "1"},
+    {"key": "petId", "value": "1"},
+    {"key": "reservationId", "value": "1"},
+    {"key": "bookingDate", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health (JSON)",
+      "request": {"auth": {"type": "noauth"}, "method": "GET", "url": "{{baseUrl}}/api/health"}
+    },
+    {
+      "name": "Register client",
+      "request": {
+        "auth": {"type": "noauth"}, "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\":\"postman_klientas\",\"password\":\"Pakeiskite123!\",\"firstName\":\"Postman\",\"lastName\":\"Klientas\",\"email\":\"postman@example.invalid\"}"},
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 201) pm.collectionVariables.set('clientId', pm.response.json().id);"]}}]
+    },
+    {
+      "name": "Login (saves token)",
+      "request": {
+        "auth": {"type": "noauth"}, "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"username\":\"postman_klientas\",\"password\":\"Pakeiskite123!\"}"},
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"]}}]
+    },
+    {"name": "My profile", "request": {"method": "GET", "url": "{{baseUrl}}/api/auth/me"}},
+    {"name": "Client by ID (PathVariable)", "request": {"method": "GET", "url": "{{baseUrl}}/api/clients/{{clientId}}"}},
+    {"name": "Employees by name (RequestParam; owner/admin)", "request": {"method": "GET", "url": "{{baseUrl}}/api/employees?name=Ona"}},
+    {"name": "Companies", "request": {"method": "GET", "url": "{{baseUrl}}/api/companies"}},
+    {"name": "Service search (RequestParam)", "request": {"method": "GET", "url": "{{baseUrl}}/api/services?city=Vilnius&species=DOG&sort=price"}},
+    {"name": "Available slots", "request": {"method": "GET", "url": "{{baseUrl}}/api/services/{{serviceId}}/slots?date={{bookingDate}}"}},
+    {
+      "name": "Create pet (RequestBody)",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/pets",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Rikis\",\"species\":\"DOG\",\"breed\":\"Mišrūnas\",\"size\":\"SMALL\"}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 201) pm.collectionVariables.set('petId', pm.response.json().id);"]}}]
+    },
+    {"name": "My pets", "request": {"method": "GET", "url": "{{baseUrl}}/api/pets"}},
+    {
+      "name": "Create reservation",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/reservations",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"date\":\"{{bookingDate}}\",\"time\":\"10:00\",\"petId\":{{petId}},\"serviceId\":{{serviceId}},\"employeeId\":{{employeeId}}}"}
+      },
+      "event": [{"listen": "test", "script": {"exec": ["if (pm.response.code === 201) pm.collectionVariables.set('reservationId', pm.response.json().id);"]}}]
+    },
+    {"name": "My reservations", "request": {"method": "GET", "url": "{{baseUrl}}/api/reservations"}},
+    {
+      "name": "Send message",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/reservations/{{reservationId}}/messages",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"title\":\"Klausimas\",\"text\":\"Ar tinka 10 val.?\",\"recipientId\":{{employeeId}}}"}
+      }
+    },
+    {
+      "name": "Review after completion",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/reservations/{{reservationId}}/reviews",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"rating\":5,\"comment\":\"Puiku\",\"targetCompanyId\":{{companyId}}}"}
+      }
+    },
+    {
+      "name": "Public comment",
+      "request": {
+        "method": "POST", "url": "{{baseUrl}}/api/companies/{{companyId}}/comments",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"body\":\"Ar teikiate paslaugą šeštadienį?\"}"}
+      }
+    },
+    {"name": "Logout", "request": {"method": "POST", "url": "{{baseUrl}}/api/auth/logout"}}
+  ]
+}

@@ -3,8 +3,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -17,10 +17,16 @@
     <children>
 
         <Label text="Date" />
-        <TextField fx:id="reservationDateField" />
+        <DatePicker fx:id="reservationDatePicker" prefWidth="200.0" />
 
         <Label text="Time" />
-        <TextField fx:id="reservationTimeField" />
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <children>
+                <ComboBox fx:id="reservationHourComboBox" prefWidth="85.0" promptText="Hour" />
+                <Label text=":" />
+                <ComboBox fx:id="reservationMinuteComboBox" prefWidth="85.0" promptText="Minute" />
+            </children>
+        </HBox>
 
         <Label text="Client" />
         <ComboBox fx:id="reservationClientComboBox" prefWidth="200.0" />

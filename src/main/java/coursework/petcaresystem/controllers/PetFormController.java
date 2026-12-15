@@ -78,6 +78,21 @@ public class PetFormController implements Initializable {
         }
     }
 
+    public void restrictToClient(Client currentClient) {
+        Client owner = null;
+        for (Client client : petOwnerComboBox.getItems()) {
+            if (client.getId() == currentClient.getId()) {
+                owner = client;
+            }
+        }
+        petOwnerComboBox.getItems().clear();
+        if (owner != null) {
+            petOwnerComboBox.getItems().add(owner);
+            petOwnerComboBox.setValue(owner);
+        }
+        petOwnerComboBox.setDisable(true);
+    }
+
     public void setPetToEdit(Pet pet) {
 
         this.petId = pet.getId();

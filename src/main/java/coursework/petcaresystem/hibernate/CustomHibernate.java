@@ -16,6 +16,12 @@ public class CustomHibernate extends GenericHibernate {
         this.entityManagerFactory = entityManagerFactory;
     }
 
+    public boolean hasUsers() {
+        try (EntityManager manager = entityManagerFactory.createEntityManager()) {
+            return !manager.createQuery("select u.id from User u", Integer.class).setMaxResults(1).getResultList().isEmpty();
+        }
+    }
+
     public User findUserByUsername(String username) {
         EntityManager manager = entityManagerFactory.createEntityManager();
         try {

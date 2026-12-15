@@ -32,6 +32,11 @@ public class HelloApplication extends Application {
     }
 
     public static void showMain(Stage stage, User user) throws IOException {
+        if (user == null || user.isBlocked() ||
+                user.getRole() != coursework.petcaresystem.enums.UserRole.ADMIN &&
+                user.getRole() != coursework.petcaresystem.enums.UserRole.COMPANY_OWNER) {
+            throw new IllegalArgumentException("Desktop access is for administrators and company owners.");
+        }
         FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
         Scene scene = new Scene(loader.load(), 900, 600);
         MainController controller = loader.getController();

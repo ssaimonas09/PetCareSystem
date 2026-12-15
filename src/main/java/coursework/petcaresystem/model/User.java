@@ -45,6 +45,10 @@ public abstract class User {
         return id;
     }
 
+    public boolean sameUser(User other) {
+        return other != null && id == other.getId();
+    }
+
     public String getUsername() {
         return username;
     }

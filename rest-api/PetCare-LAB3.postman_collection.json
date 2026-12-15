@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "PetCareSystem LAB3 patikra",
+    "description": "LAB3 REST API patikra. Užklausas vykdykite iš eilės.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{lab3_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8080"},
+    {"key": "adminUsername", "value": "admin"},
+    {"key": "adminPassword", "value": "admin"},
+    {"key": "lab3_token", "value": ""},
+    {"key": "lab3_client_id", "value": ""},
+    {"key": "lab3_employee_id", "value": ""},
+    {"key": "petOwnerId", "value": ""},
+    {"key": "petId", "value": ""},
+    {"key": "companyId", "value": "1"}
+  ],
+  "item": [
+    {
+      "name": "1. Patikrina, ar REST serveris veikia",
+      "request": {
+        "auth": {"type": "noauth"},
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Prisijungia administratoriumi ir išsaugo žetoną",
+      "request": {
+        "auth": {"type": "noauth"},
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Prisijungimas sėkmingas', function () { pm.response.to.have.status(200); });",
+            "if (pm.response.code === 200) pm.collectionVariables.set('lab3_token', pm.response.json().token);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3a. Grąžina visų klientų sąrašą",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/clients"}
+    },
+    {
+      "name": "3b. Suranda klientus pagal vardą",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/clients?name=klientas"}
+    },
+    {
+      "name": "3c. Grąžina vieną klientą pagal ID",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/clients/2"}
+    },
+    {
+      "name": "3d. Grąžina visų augintinių sąrašą",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/pets"}
+    },
+    {
+      "name": "3e. Sukuria augintinį ir išsaugo jo petId",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"LAB3 Augintinis\",\n  \"species\": \"DOG\",\n  \"breed\": \"Mišrūnas\",\n  \"size\": \"MEDIUM\",\n  \"description\": \"Postman bandymas\",\n  \"ownerId\": {{petOwnerId}}\n}"
+        },
+        "url": "{{baseUrl}}/api/pets"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const petOwnerId = pm.collectionVariables.get('petOwnerId');",
+              "if (!petOwnerId) throw new Error('Kolekcijos Variables skiltyje įrašykite kliento ID į petOwnerId.');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Augintinis sukurtas', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set('petId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3f. Atnaujina augintinio duomenis pagal petId",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"LAB3 Augintinis Atnaujintas\",\n  \"species\": \"CAT\",\n  \"breed\": \"Mišrūnas\",\n  \"size\": \"SMALL\",\n  \"description\": \"Atnaujinta per Postman\",\n  \"ownerId\": {{petOwnerId}}\n}"
+        },
+        "url": "{{baseUrl}}/api/pets/{{petId}}"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const petId = pm.collectionVariables.get('petId');",
+              "const petOwnerId = pm.collectionVariables.get('petOwnerId');",
+              "if (!petId) throw new Error('Pirmiausia sukurkite augintinį arba Variables skiltyje įrašykite petId.');",
+              "if (!petOwnerId) throw new Error('Variables skiltyje įrašykite kliento ID į petOwnerId.');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Augintinis atnaujintas', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3g. Ištrina augintinį pagal petId (paleisti rankiniu būdu)",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/pets/{{petId}}"},
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const petId = pm.collectionVariables.get('petId');",
+              "if (!petId) throw new Error('Kolekcijos Variables skiltyje įrašykite norimo ištrinti augintinio petId.');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Augintinis ištrintas', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Sukuria bandomąjį klientą ir išsaugo jo ID",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"lab3_bandymo_klientas\",\n  \"password\": \"Bandymas123!\",\n  \"firstName\": \"Lab3\",\n  \"lastName\": \"Klientas\",\n  \"email\": \"lab3-client@example.invalid\",\n  \"phone\": \"000000000\"\n}"
+        },
+        "url": "{{baseUrl}}/api/clients"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Klientas sukurtas', function () { pm.response.to.have.status(201); });",
+            "if (pm.response.code === 201) pm.collectionVariables.set('lab3_client_id', pm.response.json().id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "5. Grąžina ką tik sukurtą klientą",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/clients/{{lab3_client_id}}"}
+    },
+    {
+      "name": "6. Pakeičia sukurto kliento pavardę",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"lab3_bandymo_klientas\",\n  \"firstName\": \"Lab3\",\n  \"lastName\": \"Pakeista\",\n  \"email\": \"lab3-client@example.invalid\",\n  \"phone\": \"000000000\"\n}"
+        },
+        "url": "{{baseUrl}}/api/clients/{{lab3_client_id}}"
+      }
+    },
+    {
+      "name": "7. Ištrina bandomąjį klientą",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/clients/{{lab3_client_id}}"}
+    },
+    {
+      "name": "8. Sukuria bandomąjį darbuotoją ir išsaugo jo ID",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"lab3_bandymo_darbuotojas\",\n  \"password\": \"Bandymas123!\",\n  \"firstName\": \"Lab3\",\n  \"lastName\": \"Darbuotojas\",\n  \"email\": \"lab3-employee@example.invalid\",\n  \"description\": \"LAB3 bandymas\",\n  \"companyId\": {{companyId}},\n  \"active\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/employees"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Darbuotojas sukurtas', function () { pm.response.to.have.status(201); });",
+            "if (pm.response.code === 201) pm.collectionVariables.set('lab3_employee_id', pm.response.json().id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "9a. Suranda darbuotojus pagal vardą",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/employees?name=Lab3"}
+    },
+    {
+      "name": "9b. Grąžina vieną darbuotoją pagal ID",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/employees/{{lab3_employee_id}}"}
+    },
+    {
+      "name": "10. Pakeičia sukurto darbuotojo aprašymą",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"lab3_bandymo_darbuotojas\",\n  \"firstName\": \"Lab3\",\n  \"lastName\": \"Darbuotojas\",\n  \"email\": \"lab3-employee@example.invalid\",\n  \"description\": \"Pakeistas aprašymas\",\n  \"companyId\": {{companyId}},\n  \"active\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/employees/{{lab3_employee_id}}"
+      }
+    },
+    {
+      "name": "11. Ištrina bandomąjį darbuotoją",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/api/employees/{{lab3_employee_id}}"}
+    }
+  ]
+}

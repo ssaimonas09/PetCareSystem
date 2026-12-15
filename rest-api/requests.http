@@ -1,0 +1,61 @@
+### 1. Ar REST serveris veikia? (atsakymas: {"status":"UP"})
+GET http://127.0.0.1:8080/api/health
+
+### 2. Prisijungimas. Įrašyk SAVO vartotojo vardą ir slaptažodį.
+### Paspaudus žalią trikampį IntelliJ išsaugos žetoną kitoms užklausoms.
+POST http://127.0.0.1:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "vardas",
+  "password": "klientas"
+}
+
+> {%
+    if (response.status === 200) {
+        client.global.set("petcare_token", response.body.token);
+    }
+%}
+
+### 3. Kas prisijungęs? (Authorization žetonas iš 2 užklausos)
+GET http://127.0.0.1:8080/api/auth/me
+Authorization: Bearer {{petcare_token}}
+
+### 4. Pilnas paslaugų sąrašas (duomenų gavimas)
+GET http://127.0.0.1:8080/api/services
+Authorization: Bearer {{petcare_token}}
+
+### 5. Filtruotos paslaugos (@RequestParam)
+GET http://127.0.0.1:8080/api/services?city=Vilnius&species=DOG&sort=price
+Authorization: Bearer {{petcare_token}}
+
+### 6. Klientas pagal ID (@PathVariable).
+### Pakeisk 2 į savo ID iš 3 užklausos atsakymo; kito kliento ID gausi 403.
+GET http://127.0.0.1:8080/api/clients/2
+Authorization: Bearer {{petcare_token}}
+
+### 7. Mano gyvūnai
+GET http://127.0.0.1:8080/api/pets
+Authorization: Bearer {{petcare_token}}
+
+### 8. Naujas gyvūnas (@RequestBody, Create).
+### Paleidus bus tikras DB įrašas; jo ID rasi atsakyme.
+POST http://127.0.0.1:8080/api/pets
+Authorization: Bearer {{petcare_token}}
+Content-Type: application/json
+
+{
+  "name": "Bandymo augintinis",
+  "species": "DOG",
+  "breed": "Mišrūnas",
+  "size": "SMALL",
+  "description": "LAB3 bandymas"
+}
+
+### 9. Mano rezervacijos
+GET http://127.0.0.1:8080/api/reservations
+Authorization: Bearer {{petcare_token}}
+
+### 10. Atsijungimas (panaikins žetoną)
+POST http://127.0.0.1:8080/api/auth/logout
+Authorization: Bearer {{petcare_token}}

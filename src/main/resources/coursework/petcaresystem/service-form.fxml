@@ -6,12 +6,16 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="650.0" prefWidth="450.0" spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.ServiceFormController">
+<ScrollPane fx:id="serviceScrollPane" fitToWidth="true" prefHeight="650.0" prefWidth="450.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="coursework.petcaresystem.controllers.ServiceFormController">
+<content>
+<VBox spacing="10.0">
 
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
@@ -24,12 +28,25 @@
 
         <Label text="Description" />
         <TextArea fx:id="serviceDescriptionArea" prefHeight="150.0" />
+        <Label text="Service type" />
+        <TextField fx:id="serviceTypeField" promptText="e.g. walking, veterinary care" />
+        <Label text="Allowed species (comma separated: DOG,CAT)" />
+        <TextField fx:id="serviceSpeciesField" promptText="DOG,CAT" />
+        <Label text="Allowed sizes (SMALL,MEDIUM,LARGE)" />
+        <TextField fx:id="serviceSizesField" promptText="SMALL,MEDIUM,LARGE" />
+        <Label text="Service location" />
+        <TextField fx:id="serviceLocationField" promptText="Provider, client home, online..." />
 
-        <Label text="Price" />
+        <Label text="Price (€)" />
         <TextField fx:id="servicePriceField" />
 
         <Label text="Duration" />
-        <TextField fx:id="serviceDurationField" />
+        <HBox spacing="10.0">
+            <children>
+                <TextField fx:id="serviceDurationField" HBox.hgrow="ALWAYS" />
+                <ComboBox fx:id="serviceDurationUnitComboBox" prefWidth="110.0" />
+            </children>
+        </HBox>
 
         <Label text="Company" />
         <ComboBox fx:id="serviceCompanyComboBox" prefWidth="200.0" />
@@ -41,10 +58,12 @@
 
         <HBox spacing="10.0">
             <children>
-                <Button fx:id="serviceSaveButton" mnemonicParsing="false" onAction="#handleSave" text="Save" />
-                <Button fx:id="serviceCancelButton" mnemonicParsing="false" onAction="#handleCancel" text="Cancel" />
+                <Button fx:id="serviceSaveButton" defaultButton="true" mnemonicParsing="false" onAction="#handleSave" text="Save" />
+                <Button fx:id="serviceCancelButton" cancelButton="true" mnemonicParsing="false" onAction="#handleCancel" text="Cancel" />
             </children>
         </HBox>
 
     </children>
 </VBox>
+</content>
+</ScrollPane>

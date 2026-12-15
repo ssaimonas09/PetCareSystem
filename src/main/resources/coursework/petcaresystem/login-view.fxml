@@ -14,6 +14,5 @@
         <PasswordField fx:id="passwordField" promptText="Password" onAction="#handleLogin" />
         <Button text="Log in" onAction="#handleLogin" />
         <Button fx:id="firstAdminButton" text="Create first administrator" onAction="#handleFirstAdmin" />
-        <Label fx:id="setupInfoLabel" text="Administrator already exists. Log in to add users." wrapText="true" />
     </children>
 </VBox>

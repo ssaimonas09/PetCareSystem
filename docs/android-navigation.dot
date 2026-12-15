@@ -1,0 +1,43 @@
+digraph AndroidNavigation {
+  graph [rankdir=LR, bgcolor="white", pad=0.18, nodesep=0.36, ranksep=0.65,
+         label="Android programėlės ekranų kelias", labelloc=t, fontsize=18,
+         fontname="Arial"];
+  node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#3972a5",
+        fontname="Arial", fontsize=11, margin="0.12,0.08"];
+  edge [color="#607d98", arrowsize=0.6];
+  login [label="Prisijungimas"];
+  register [label="Kliento registracija"];
+  client [label="Kliento pradžia", fillcolor="#e8f7ed", color="#478b58"];
+  employee [label="Prižiūrėtojo pradžia", fillcolor="#fff3e8", color="#b67b35"];
+  pets [label="Mano augintiniai\nPridėti / keisti / nuotrauka"];
+  search [label="Paslaugų paieška\nFiltrai ir rikiavimas"];
+  details [label="Paslaugos informacija"];
+  booking [label="Kalendorius ir laisvi laikai\nRezervacijos kūrimas"];
+  reservations [label="Rezervacijos\nDetalės, būsenos ir priežastys"];
+  messages [label="Žinutės"];
+  reviews [label="Atsiliepimai"];
+  my_reviews [label="Mano atsiliepimai\nGauti įvertinimai (tik skait.)"];
+  care [label="Priežiūros eiga\nIncidentai ir nuotraukos"];
+  companies [label="Įmonės ir vieši komentarai"];
+  providers [label="Prižiūrėtojai\nProfiliai ir vieši komentarai"];
+  schedule [label="Darbo grafikas\nPertraukos ir atostogos"];
+  login -> register;
+  login -> client [label="CLIENT"];
+  login -> employee [label="EMPLOYEE"];
+  client -> pets;
+  client -> search;
+  client -> reservations;
+  client -> companies;
+  client -> providers;
+  client -> my_reviews;
+  employee -> search;
+  employee -> reservations;
+  employee -> companies;
+  employee -> providers;
+  employee -> schedule;
+  employee -> my_reviews;
+  search -> details -> booking -> reservations;
+  reservations -> messages;
+  reservations -> reviews;
+  reservations -> care;
+}

@@ -1,0 +1,121 @@
+### 1. Patikrina, ar REST serveris veikia
+GET http://127.0.0.1:8080/api/health
+
+### 2. Prisijungia administratoriaus paskyra ir išsaugo prisijungimo žetoną
+POST http://127.0.0.1:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+
+> {%
+    if (response.status === 200) {
+        client.global.set("lab3_token", response.body.token);
+    }
+%}
+
+### 3a. Grąžina visų klientų sąrašą
+GET http://127.0.0.1:8080/api/clients
+Authorization: Bearer {{lab3_token}}
+
+### 3b. Suranda klientus pagal vardą
+GET http://127.0.0.1:8080/api/clients?name=klientas
+Authorization: Bearer {{lab3_token}}
+
+### 3c. Grąžina vieną klientą pagal jo ID
+GET http://127.0.0.1:8080/api/clients/2
+Authorization: Bearer {{lab3_token}}
+
+
+
+### 4. Sukuria naują bandomąjį klientą ir išsaugo jo ID
+POST http://127.0.0.1:8080/api/clients
+Authorization: Bearer {{lab3_token}}
+Content-Type: application/json
+
+{
+  "username": "lab3_bandymo_klientas",
+  "password": "Bandymas123!",
+  "firstName": "Lab3",
+  "lastName": "Klientas",
+  "email": "lab3-client@example.invalid",
+  "phone": "000000000"
+}
+
+> {%
+    if (response.status === 201) {
+        client.global.set("lab3_client_id", response.body.id);
+    }
+%}
+
+### 5. Grąžina ką tik sukurtą klientą
+GET http://127.0.0.1:8080/api/clients/{{lab3_client_id}}
+Authorization: Bearer {{lab3_token}}
+
+### 6. Pakeičia sukurto kliento pavardę
+PUT http://127.0.0.1:8080/api/clients/{{lab3_client_id}}
+Authorization: Bearer {{lab3_token}}
+Content-Type: application/json
+
+{
+  "username": "lab3_bandymo_klientas",
+  "firstName": "Lab3",
+  "lastName": "Pakeista",
+  "email": "lab3-client@example.invalid",
+  "phone": "000000000"
+}
+
+### 7. Ištrina bandomąjį klientą
+DELETE http://127.0.0.1:8080/api/clients/{{lab3_client_id}}
+Authorization: Bearer {{lab3_token}}
+
+### 8. Sukuria naują bandomąjį darbuotoją ir išsaugo jo ID
+POST http://127.0.0.1:8080/api/employees
+Authorization: Bearer {{lab3_token}}
+Content-Type: application/json
+
+{
+  "username": "lab3_bandymo_darbuotojas",
+  "password": "Bandymas123!",
+  "firstName": "Lab3",
+  "lastName": "Darbuotojas",
+  "email": "lab3-employee@example.invalid",
+  "description": "LAB3 bandymas",
+  "companyId": 1,
+  "active": true
+}
+
+> {%
+    if (response.status === 201) {
+        client.global.set("lab3_employee_id", response.body.id);
+    }
+%}
+
+### 9a. Suranda darbuotojus pagal vardą
+GET http://127.0.0.1:8080/api/employees?name=Lab3
+Authorization: Bearer {{lab3_token}}
+
+### 9b. Grąžina vieną darbuotoją pagal jo ID
+GET http://127.0.0.1:8080/api/employees/{{lab3_employee_id}}
+Authorization: Bearer {{lab3_token}}
+
+### 10. Pakeičia sukurto darbuotojo aprašymą
+PUT http://127.0.0.1:8080/api/employees/{{lab3_employee_id}}
+Authorization: Bearer {{lab3_token}}
+Content-Type: application/json
+
+{
+  "username": "lab3_bandymo_darbuotojas",
+  "firstName": "Lab3",
+  "lastName": "Darbuotojas",
+  "email": "lab3-employee@example.invalid",
+  "description": "Pakeistas aprašymas",
+  "companyId": 1,
+  "active": true
+}
+
+### 11. Ištrina bandomąjį darbuotoją
+DELETE http://127.0.0.1:8080/api/employees/{{lab3_employee_id}}
+Authorization: Bearer {{lab3_token}}

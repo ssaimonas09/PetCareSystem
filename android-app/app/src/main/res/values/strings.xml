@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">PetCare</string>
+    <string name="login_btn">Prisijungti</string>
+    <string name="login_failed">Prisijungti nepavyko. Patikrinkite prisijungimo duomenis.</string>
+    <string name="connection_failed">Nepavyko prisijungti prie serverio.</string>
+    <string name="my_reservations">Mano rezervacijos</string>
+    <string name="company_unnamed">Įmonė</string>
+    <string name="company_code_format">Kodas: %1$s</string>
+    <string name="company_view_services">Peržiūrėti paslaugas ir komentarus  ›</string>
+</resources>

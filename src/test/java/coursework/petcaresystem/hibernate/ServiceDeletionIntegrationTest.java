@@ -23,11 +23,12 @@ class ServiceDeletionIntegrationTest {
         assumeTrue(Boolean.getBoolean("petcare.db.it"));
         EntityManagerFactory factory = Persistence.createEntityManagerFactory("PetCare");
         GenericHibernate db = new GenericHibernate(factory);
-        int companyId = db.readAll(Company.class).stream().mapToInt(Company::getId).max().orElse(0) + 1;
-        int firstUserId = db.readAll(User.class).stream().mapToInt(User::getId).max().orElse(0) + 1;
-        int petId = db.readAll(Pet.class).stream().mapToInt(Pet::getId).max().orElse(0) + 1;
-        int serviceId = db.readAll(Service.class).stream().mapToInt(Service::getId).max().orElse(0) + 1;
-        int reservationId = db.readAll(Reservation.class).stream().mapToInt(Reservation::getId).max().orElse(0) + 1;
+        int companyId = db.nextId("Company");
+        int firstUserId = db.nextId("User");
+        int secondUserId = db.nextId("User");
+        int petId = db.nextId("Pet");
+        int serviceId = db.nextId("Service");
+        int reservationId = db.nextId("Reservation");
         String suffix = Long.toString(System.nanoTime());
         boolean companyCreated = false, clientCreated = false, employeeCreated = false;
         boolean petCreated = false, serviceCreated = false, reservationCreated = false;
@@ -35,7 +36,7 @@ class ServiceDeletionIntegrationTest {
             Company company = new Company(companyId, "Test " + suffix, "Vilnius", "Street", "", true);
             Client client = new Client(firstUserId, "audit-client-" + suffix, PasswordUtil.hash("test"),
                     "Test", "Client", "test@example.com", "", false);
-            Employee employee = new Employee(firstUserId + 1, "audit-employee-" + suffix,
+            Employee employee = new Employee(secondUserId, "audit-employee-" + suffix,
                     PasswordUtil.hash("test"), "Test", "Employee", "test2@example.com", "", "", true, false);
             employee.setCompany(company);
             Pet pet = new Pet(petId, "Audit pet", PetSpecies.DOG, "Mixed", PetSize.SMALL, "");
@@ -67,7 +68,7 @@ class ServiceDeletionIntegrationTest {
             if (reservationCreated) db.delete(Reservation.class, reservationId);
             if (serviceCreated) db.delete(Service.class, serviceId);
             if (petCreated) db.delete(Pet.class, petId);
-            if (employeeCreated) db.delete(User.class, firstUserId + 1);
+            if (employeeCreated) db.delete(User.class, secondUserId);
             if (clientCreated) db.delete(User.class, firstUserId);
             if (companyCreated) db.delete(Company.class, companyId);
             factory.close();
