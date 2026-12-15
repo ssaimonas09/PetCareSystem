@@ -1,0 +1,95 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: JavaFX desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: pom.xml
+      - name: Build and test the desktop app
+        run: ./mvnw -B -ntp verify
+
+  rest-api:
+    name: REST API and MariaDB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: petcare-ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: rest-api/pom.xml
+      - name: Initialize the CI database
+        env:
+          DB_CONTAINER: ${{ job.services.mariadb.id }}
+        run: |
+          cat database/schema.sql database/rest-api-extension.sql database/requirements-integrity.sql .github/ci-fixtures.sql |
+            docker exec -i "$DB_CONTAINER" sh -c 'exec mariadb --user=root --password="$MARIADB_ROOT_PASSWORD"'
+      - name: Build and test the REST API
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/pet_care_coursework
+          SPRING_DATASOURCE_USERNAME: root
+          SPRING_DATASOURCE_PASSWORD: petcare-ci
+          PETCARE_UPLOAD_DIR: ${{ runner.temp }}/petcare-uploads
+        run: ./mvnw -B -ntp -f rest-api/pom.xml verify
+
+  android:
+    name: Android tests and debug build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            android-app/**/*.gradle.kts
+            android-app/gradle.properties
+            android-app/gradle/libs.versions.toml
+            android-app/gradle/wrapper/gradle-wrapper.properties
+      - name: Run Android unit tests and build the debug APK
+        working-directory: android-app
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug

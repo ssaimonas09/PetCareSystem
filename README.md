@@ -1,5 +1,7 @@
 # 🐾 PetCareSystem
 
+[![Build and test](https://github.com/ssaimonas09/PetCareSystem/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ssaimonas09/PetCareSystem/actions/workflows/ci.yml)
+
 **Multi-platform pet care booking, workforce scheduling, and service execution system** built with **Java 21**, **JavaFX + Hibernate/JPA**, **Spring Boot 3 REST API**, **Android**, and **MariaDB / MySQL**.
 
 Designed as a complete 4-tier architecture where pet care companies and administrators operate through a desktop management suite, while pet owners and caregivers interact via a dedicated Android mobile app backed by a shared relational database and token-authenticated REST API.
@@ -144,6 +146,8 @@ In the Android Emulator, use `http://10.0.2.2:8080` as the server URL (pre-confi
 ---
 
 ## 🧪 Running Tests
+
+GitHub Actions runs the desktop unit tests, REST API tests against a fresh MariaDB instance, and the Android unit tests and debug build on pushes and pull requests to `main`. To reproduce the REST API checks locally, use a disposable database initialized with the schema, migrations, and [`ci-fixtures.sql`](.github/ci-fixtures.sql).
 
 ```bash
 # JavaFX desktop & persistence unit tests
