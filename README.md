@@ -1,6 +1,6 @@
 # 🐾 PetCareSystem
 
-[![Build and test](https://github.com/ssaimonas09/PetCareSystem/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ssaimonas09/PetCareSystem/actions/workflows/ci.yml)
+[![Build and test](https://github.com/ssaimonas09/pet-care-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ssaimonas09/pet-care-system/actions/workflows/ci.yml)
 
 **Multi-platform pet care booking, workforce scheduling, and service execution system** built with **Java 21**, **JavaFX + Hibernate/JPA**, **Spring Boot 3 REST API**, **Android**, and **MariaDB / MySQL**.
 
@@ -8,7 +8,7 @@ Designed as a complete 4-tier architecture where pet care companies and administ
 
 ## Android APK
 
-[**Download PetCareSystem for Android**](https://github.com/ssaimonas09/PetCareSystem/releases/download/v1.0/PetCareSystem-Android.apk)
+[**Download PetCareSystem for Android**](https://github.com/ssaimonas09/pet-care-system/releases/download/v1.0/PetCareSystem-Android.apk)
 
 This debug build runs on Android 11 or later. To sign in, start the [PetCareSystem REST API](#3-run-the-spring-boot-rest-api) and enter its URL in the app's server settings.
 
