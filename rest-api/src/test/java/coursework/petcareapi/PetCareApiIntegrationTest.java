@@ -2,15 +2,35 @@ package coursework.petcareapi;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import coursework.petcareapi.availability.Availability;
+import coursework.petcareapi.repositories.IdAllocator;
+import coursework.petcaresystem.security.PasswordUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -24,6 +44,15 @@ class PetCareApiIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private IdAllocator ids;
+
+    @MockitoSpyBean
+    private Availability availability;
 
     @Test
     void healthEndpointIsPublicAndReturnsUp() throws Exception {
@@ -157,6 +186,111 @@ class PetCareApiIntegrationTest {
                     .andExpect(status().is2xxSuccessful());
         }
     }
+
+    @Test
+    void onlyOneClientCanBookTheSameSingleCapacitySlotConcurrently() throws Exception {
+        LocalDate day = LocalDate.now().plusDays(2);
+        String time = "10:00";
+        LocalDateTime start = day.atTime(10, 0);
+        int companyId = ids.next("Company");
+        int employeeId = ids.next("User");
+        int serviceId = ids.next("Service");
+        BookingClient first = new BookingClient(ids.next("User"), ids.next("Pet"), "booking-first-" + employeeId);
+        BookingClient second = new BookingClient(ids.next("User"), ids.next("Pet"), "booking-second-" + employeeId);
+        String password = "BookingFixture123!";
+
+        try {
+            insertBookingSlot(companyId, employeeId, serviceId, day);
+            String passwordHash = PasswordUtil.hash(password);
+            insertBookingClient(first, passwordHash);
+            insertBookingClient(second, passwordHash);
+            String firstToken = login(first.username(), password);
+            String secondToken = login(second.username(), password);
+
+            // Hold a successful capacity check open so an unlocked request can read the same free slot.
+            CountDownLatch successfulChecks = new CountDownLatch(2);
+            doAnswer(call -> {
+                boolean available = (boolean) call.callRealMethod();
+                if (available) {
+                    successfulChecks.countDown();
+                    successfulChecks.await(2, SECONDS);
+                }
+                return available;
+            }).when(availability).isAvailable(any(), any(), eq(start), eq(0));
+
+            CyclicBarrier startTogether = new CyclicBarrier(2);
+            try (var requests = Executors.newFixedThreadPool(2)) {
+                var firstBooking = requests.submit(() -> {
+                    startTogether.await(10, SECONDS);
+                    return book(firstToken, first.petId(), serviceId, employeeId, day, time);
+                });
+                var secondBooking = requests.submit(() -> {
+                    startTogether.await(10, SECONDS);
+                    return book(secondToken, second.petId(), serviceId, employeeId, day, time);
+                });
+
+                var firstResponse = firstBooking.get(15, SECONDS).getResponse();
+                var secondResponse = secondBooking.get(15, SECONDS).getResponse();
+                int created = HttpStatus.CREATED.value();
+                assertThat(List.of(firstResponse.getStatus(), secondResponse.getStatus()),
+                        containsInAnyOrder(created, HttpStatus.CONFLICT.value()));
+
+                boolean firstWon = firstResponse.getStatus() == created;
+                var accepted = firstWon ? firstResponse : secondResponse;
+                var rejected = firstWon ? secondResponse : firstResponse;
+                JsonNode reservation = objectMapper.readTree(accepted.getContentAsString());
+                assertEquals((firstWon ? first : second).id(), reservation.get("clientId").asInt());
+                assertThat(rejected.getContentAsString(), containsString("No available capacity at this time."));
+                assertEquals(List.of(reservation.get("id").asInt()), jdbc.queryForList("""
+                        SELECT id FROM Reservation WHERE employee_id = ? AND date = ? AND time = ?
+                        """, Integer.class, employeeId, day.toString(), time));
+            }
+        } finally {
+            jdbc.update("DELETE FROM Reservation WHERE employee_id = ?", employeeId);
+            jdbc.update("DELETE FROM WorkSchedule WHERE employee_id = ?", employeeId);
+            jdbc.update("DELETE FROM Service WHERE id = ?", serviceId);
+            jdbc.update("DELETE FROM Pet WHERE id IN (?, ?)", first.petId(), second.petId());
+            jdbc.update("DELETE FROM User WHERE id IN (?, ?, ?)", employeeId, first.id(), second.id());
+            jdbc.update("DELETE FROM Company WHERE id = ?", companyId);
+        }
+    }
+
+    private void insertBookingSlot(int companyId, int employeeId, int serviceId, LocalDate day) {
+        jdbc.update("INSERT INTO Company (id, active, name) VALUES (?, 1, 'Booking test company')", companyId);
+        jdbc.update("""
+                INSERT INTO User (DTYPE, id, blocked, firstName, lastName, role, username, passwordHash, active, company_id)
+                VALUES ('Employee', ?, 0, 'Booking', 'Employee', 'EMPLOYEE', ?, 'sign-in disabled', 1, ?)
+                """, employeeId, "booking-employee-" + employeeId, companyId);
+        jdbc.update("""
+                INSERT INTO Service (id, active, name, durationMinutes, price, company_id)
+                VALUES (?, 1, 'Booking test walk', 30, 12.50, ?)
+                """, serviceId, companyId);
+        jdbc.update("INSERT INTO Service_User (Service_id, employees_id) VALUES (?, ?)", serviceId, employeeId);
+        jdbc.update("""
+                INSERT INTO WorkSchedule (id, employee_id, dayOfWeek, workDate, startTime, endTime, capacity)
+                VALUES (?, ?, ?, ?, '09:00:00', '11:00:00', 1)
+                """, ids.next("WorkSchedule"), employeeId, day.getDayOfWeek().getValue(), day);
+    }
+
+    private void insertBookingClient(BookingClient client, String passwordHash) {
+        jdbc.update("""
+                INSERT INTO User (DTYPE, id, blocked, firstName, lastName, role, username, passwordHash)
+                VALUES ('Client', ?, 0, 'Booking', 'Client', 'CLIENT', ?, ?)
+                """, client.id(), client.username(), passwordHash);
+        jdbc.update("INSERT INTO Pet (id, name, owner_id) VALUES (?, 'Booking test dog', ?)", client.petId(), client.id());
+    }
+
+    private MvcResult book(String token, int petId, int serviceId, int employeeId, LocalDate day, String time) throws Exception {
+        return mockMvc.perform(post("/api/reservations")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "date", day.toString(), "time", time, "petId", petId,
+                                "serviceId", serviceId, "employeeId", employeeId))))
+                .andReturn();
+    }
+
+    private record BookingClient(int id, int petId, String username) {}
 
     private String login(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
