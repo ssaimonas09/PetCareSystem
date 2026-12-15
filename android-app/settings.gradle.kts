@@ -7,7 +7,9 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
+        mavenCentral {
+            providers.environmentVariable("PETCARE_MAVEN_CENTRAL_URL").orNull?.let { url = uri(it) }
+        }
         gradlePluginPortal()
     }
 }
@@ -15,10 +17,11 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenCentral()
+        mavenCentral {
+            providers.environmentVariable("PETCARE_MAVEN_CENTRAL_URL").orNull?.let { url = uri(it) }
+        }
     }
 }
 
 rootProject.name = "PetCareAndroid"
 include(":app")
- 

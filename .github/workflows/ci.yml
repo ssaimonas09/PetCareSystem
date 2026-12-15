@@ -92,4 +92,6 @@ jobs:
             android-app/gradle/wrapper/gradle-wrapper.properties
       - name: Run Android unit tests and build the debug APK
         working-directory: android-app
+        env:
+          PETCARE_MAVEN_CENTRAL_URL: https://maven-central.storage-download.googleapis.com/maven2/
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
