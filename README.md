@@ -6,6 +6,16 @@ Designed as a complete 4-tier architecture where pet care companies and administ
 
 ---
 
+## Demo
+
+Follow an Android dog-walking booking from service search to the completed care report.
+
+[![PetCareSystem demo showing service search, booking, and the final care report](docs/demo/petcare-demo.gif)](docs/demo/petcare-demo.mp4)
+
+[Watch the MP4 (33 seconds)](docs/demo/petcare-demo.mp4)
+
+---
+
 ## ✨ Key Highlights
 
 - **4-Tier Full-Stack Architecture:** JavaFX desktop admin/owner portal (`src/`), Spring Boot 3 REST API (`rest-api/`), Android mobile application (`android-app/`), and normalized MariaDB/MySQL schema (`database/`).
