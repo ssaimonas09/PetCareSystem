@@ -10,9 +10,9 @@ Designed as a complete 4-tier architecture where pet care companies and administ
 
 Follow an Android dog-walking booking from service search to the completed care report.
 
-[![PetCareSystem demo showing service search, booking, and the final care report](docs/demo/petcare-demo.gif)](docs/demo/petcare-demo.mp4)
+![PetCareSystem demo showing service search, booking, and the final care report](docs/demo/petcare-demo.gif)
 
-[Watch the MP4 (33 seconds)](docs/demo/petcare-demo.mp4)
+[Download the MP4 (33 seconds)](docs/demo/petcare-demo.mp4?raw=true)
 
 ---
 
