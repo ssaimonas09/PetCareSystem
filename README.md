@@ -6,6 +6,12 @@
 
 Designed as a complete 4-tier architecture where pet care companies and administrators operate through a desktop management suite, while pet owners and caregivers interact via a dedicated Android mobile app backed by a shared relational database and token-authenticated REST API.
 
+## Android APK
+
+[**Download PetCareSystem for Android**](https://github.com/ssaimonas09/PetCareSystem/releases/download/v1.0/PetCareSystem-Android.apk)
+
+This debug build runs on Android 11 or later. To sign in, start the [PetCareSystem REST API](#3-run-the-spring-boot-rest-api) and enter its URL in the app's server settings.
+
 ---
 
 ## Demo
